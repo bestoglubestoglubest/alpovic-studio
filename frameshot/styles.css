@@ -304,8 +304,26 @@ select {
   font-weight: 800;
 }
 
-.tool-btn .pro-tag {
+.tool-btn .pro-tag,
+.tool-btn .quota-tag {
   margin-left: auto;
+}
+
+.quota-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.quota-tag.is-full {
+  color: var(--danger);
+  border-color: var(--danger);
 }
 
 /* Color Swatches */

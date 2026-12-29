@@ -9,7 +9,12 @@
   const PREFS_KEY = 'frameshot_prefs_v1';
   const PRESETS_KEY = 'frameshot_presets_v1';
   const EXPORTS_KEY = 'frameshot_exports_used_v1';
-  const FREE_EXPORT_LIMIT = 3;
+  const FREE_EXPORT_LIMIT = 2;
+  const FREE_BLUR_LIMIT = 5;
+  const FREE_ARROW_LIMIT = 2;
+  const FREE_BLUR_STRENGTH = 2.6;
+  const PRO_BLUR_STRENGTH = 14;
+  const PRO_PIXEL_STRENGTH = 14;
 
   const PRO_TOOLS = new Set(['eraser', 'pixel', 'step', 'spotlight', 'text']);
 
@@ -64,7 +69,8 @@
       'toolsHeading', 'toolList',
       'lblToolSelect', 'lblToolEraser', 'lblToolBlur', 'lblToolPixel', 'lblToolArrow',
       'lblToolRect', 'lblToolStep', 'lblToolSpotlight', 'lblToolText',
-      'colorLabel', 'colorSwatches', 'strokeLabel', 'strokeValue', 'strokeSlider',
+      'blurQuotaTag', 'arrowQuotaTag',
+      'colorLabel', 'colorSwatches', 'strokeField', 'strokeLabel', 'strokeValue', 'strokeSlider',
       'undoBtn', 'undoBtnText', 'redoBtn', 'redoBtnText', 'clearAnnBtn', 'clearAnnBtnText',
       'dropZone', 'canvasHolder', 'studioCanvas', 'dropOverlay', 'emptyTitle', 'emptySub',
       'scaleLabel', 'scaleGroup', 'formatLabel', 'formatGroup',
@@ -150,6 +156,40 @@
     }
   }
 
+  function countAnnotations(type) {
+    return state.annotations.filter((a) => a.type === type).length;
+  }
+
+  function updateToolQuotaUi() {
+    const pro = isPro();
+    if (el.blurQuotaTag) {
+      el.blurQuotaTag.classList.toggle('hidden', pro);
+      if (!pro) {
+        const blurs = countAnnotations('blur');
+        el.blurQuotaTag.textContent = `${blurs}/${FREE_BLUR_LIMIT}`;
+        el.blurQuotaTag.classList.toggle('is-full', blurs >= FREE_BLUR_LIMIT);
+      }
+    }
+    if (el.arrowQuotaTag) {
+      el.arrowQuotaTag.classList.toggle('hidden', pro);
+      if (!pro) {
+        const arrows = countAnnotations('arrow');
+        el.arrowQuotaTag.textContent = `${arrows}/${FREE_ARROW_LIMIT}`;
+        el.arrowQuotaTag.classList.toggle('is-full', arrows >= FREE_ARROW_LIMIT);
+      }
+    }
+  }
+
+  function syncStrokeControlUi() {
+    if (!el.strokeField) return;
+    const sel = state.tool === 'select' && state.selectedIndex >= 0
+      ? state.annotations[state.selectedIndex]
+      : null;
+    const hideForTool = state.tool === 'blur' || state.tool === 'pixel' || state.tool === 'eraser';
+    const hideForSelect = state.tool === 'select' && (!sel || sel.type === 'blur' || sel.type === 'pixel');
+    el.strokeField.classList.toggle('hidden', hideForTool || hideForSelect);
+  }
+
   function updateExportQuotaUi() {
     if (!el.exportsLeftBadge) return;
     if (isPro()) {
@@ -178,6 +218,8 @@
   /* ==================== RENDERING ==================== */
 
   function renderCanvas() {
+    updateToolQuotaUi();
+    syncStrokeControlUi();
     if (!state.sourceImage) return;
     const layout = ENGINE.renderComposition(
       el.studioCanvas,
@@ -396,6 +438,8 @@
       tag.classList.toggle('hidden', pro);
     }
     updateExportQuotaUi();
+    updateToolQuotaUi();
+    syncStrokeControlUi();
   }
 
   function applyLocalization() {
@@ -644,6 +688,17 @@
         return;
       }
 
+      if (!isPro() && state.tool === 'blur' && countAnnotations('blur') >= FREE_BLUR_LIMIT) {
+        showToast(t('toastBlurLimit'));
+        el.proDialog.showModal();
+        return;
+      }
+      if (!isPro() && state.tool === 'arrow' && countAnnotations('arrow') >= FREE_ARROW_LIMIT) {
+        showToast(t('toastArrowLimit'));
+        el.proDialog.showModal();
+        return;
+      }
+
       state.isDrawing = true;
       el.studioCanvas.setPointerCapture(ev.pointerId);
       state.draftAnnotation = {
@@ -654,7 +709,9 @@
         y2: pt.y,
         color: state.accentColor,
         strokeWidth: state.strokeWidth,
-        strength: Math.max(8, state.strokeWidth * 2.4)
+        strength: state.tool === 'blur'
+          ? (isPro() ? PRO_BLUR_STRENGTH : FREE_BLUR_STRENGTH)
+          : PRO_PIXEL_STRENGTH
       };
       renderCanvas();
     });
@@ -745,9 +802,17 @@
       const d = state.draftAnnotation;
       const dist = Math.hypot(d.x2 - d.x1, d.y2 - d.y1);
       if (dist > 0.008) {
-        normalizeBox(d);
-        state.annotations.push(d);
-        state.redoStack = [];
+        if (!isPro() && d.type === 'blur' && countAnnotations('blur') >= FREE_BLUR_LIMIT) {
+          showToast(t('toastBlurLimit'));
+          el.proDialog.showModal();
+        } else if (!isPro() && d.type === 'arrow' && countAnnotations('arrow') >= FREE_ARROW_LIMIT) {
+          showToast(t('toastArrowLimit'));
+          el.proDialog.showModal();
+        } else {
+          normalizeBox(d);
+          state.annotations.push(d);
+          state.redoStack = [];
+        }
       }
       state.draftAnnotation = null;
       state.isDrawing = false;
@@ -972,9 +1037,10 @@
       el.strokeValue.textContent = String(state.strokeWidth);
       if (state.tool === 'select' && state.selectedIndex >= 0 && state.annotations[state.selectedIndex]) {
         const sel = state.annotations[state.selectedIndex];
-        sel.strokeWidth = state.strokeWidth;
-        sel.strength = Math.max(8, state.strokeWidth * 2.4);
-        renderCanvas();
+        if (sel.type !== 'blur' && sel.type !== 'pixel') {
+          sel.strokeWidth = state.strokeWidth;
+          renderCanvas();
+        }
       }
     });
 
@@ -986,6 +1052,17 @@
     });
     el.redoBtn.addEventListener('click', () => {
       if (state.redoStack.length === 0) return;
+      const next = state.redoStack[state.redoStack.length - 1];
+      if (!isPro() && next?.type === 'blur' && countAnnotations('blur') >= FREE_BLUR_LIMIT) {
+        showToast(t('toastBlurLimit'));
+        el.proDialog.showModal();
+        return;
+      }
+      if (!isPro() && next?.type === 'arrow' && countAnnotations('arrow') >= FREE_ARROW_LIMIT) {
+        showToast(t('toastArrowLimit'));
+        el.proDialog.showModal();
+        return;
+      }
       state.annotations.push(state.redoStack.pop());
       state.selectedIndex = -1;
       renderCanvas();

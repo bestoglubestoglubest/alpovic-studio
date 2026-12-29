@@ -54,6 +54,7 @@
           <button type="button" class="tool-btn" data-tool="blur">
             <span class="tool-btn__icon">▒</span>
             <span id="lblToolBlur">Blur Redact</span>
+            <span id="blurQuotaTag" class="quota-tag">0/5</span>
           </button>
           <button type="button" class="tool-btn" data-tool="pixel">
             <span class="tool-btn__icon">▦</span>
@@ -63,6 +64,7 @@
           <button type="button" class="tool-btn" data-tool="arrow">
             <span class="tool-btn__icon">↗</span>
             <span id="lblToolArrow">Arrow</span>
+            <span id="arrowQuotaTag" class="quota-tag">0/2</span>
           </button>
           <button type="button" class="tool-btn" data-tool="rect">
             <span class="tool-btn__icon">▭</span>
@@ -92,9 +94,9 @@
           <div id="colorSwatches" class="color-swatches"></div>
         </div>
 
-        <label class="field-block">
+        <label id="strokeField" class="field-block hidden">
           <div class="slider-head">
-            <span id="strokeLabel" class="mini-label">Thickness / Blur</span>
+            <span id="strokeLabel" class="mini-label">Stroke Width</span>
             <span id="strokeValue" class="mono-val">5</span>
           </div>
           <input type="range" id="strokeSlider" min="2" max="14" step="1" value="5" />
@@ -143,7 +145,7 @@
           </div>
 
           <div class="export-bar__actions">
-            <span id="exportsLeftBadge" class="quota-pill">3/3 free left</span>
+            <span id="exportsLeftBadge" class="quota-pill">2/2 free left</span>
             <span id="dimBadge" class="mono-pill">0 × 0</span>
             <button type="button" id="copyBtn" class="btn btn--secondary btn--sm">📋 <span id="copyBtnText">Copy PNG</span></button>
             <button type="button" id="downloadBtn" class="btn btn--primary btn--sm">⬇ <span id="downloadBtnText">Download</span></button>

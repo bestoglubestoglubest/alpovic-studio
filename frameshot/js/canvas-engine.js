@@ -278,10 +278,11 @@
     const sw = (rw / w) * sourceImg.width;
     const sh = (rh / h) * sourceImg.height;
 
-    const pxBlur = Math.max(6, Math.min(28, Number(strength) || 14));
+    const pxBlur = Math.max(1.5, Math.min(28, Number(strength) || 2.8));
     tctx.filter = `blur(${pxBlur}px)`;
     // Slight bleed draw to prevent dark transparent edge halo
-    tctx.drawImage(sourceImg, sx, sy, sw, sh, -pxBlur, -pxBlur, tmp.width + pxBlur * 2, tmp.height + pxBlur * 2);
+    const bleed = Math.ceil(pxBlur * 2);
+    tctx.drawImage(sourceImg, sx, sy, sw, sh, -bleed, -bleed, tmp.width + bleed * 2, tmp.height + bleed * 2);
     tctx.filter = 'none';
 
     ctx.save();
