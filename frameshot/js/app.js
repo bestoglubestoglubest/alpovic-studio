@@ -12,6 +12,7 @@
   const FREE_EXPORT_LIMIT = 2;
   const FREE_BLUR_LIMIT = 5;
   const FREE_ARROW_LIMIT = 2;
+  const FREE_RECT_LIMIT = 2;
   const FREE_BLUR_STRENGTH = 4.8;
   const PRO_BLUR_STRENGTH = 15;
   const PRO_PIXEL_STRENGTH = 14;
@@ -69,7 +70,7 @@
       'toolsHeading', 'toolList',
       'lblToolSelect', 'lblToolEraser', 'lblToolBlur', 'lblToolPixel', 'lblToolArrow',
       'lblToolRect', 'lblToolStep', 'lblToolSpotlight', 'lblToolText',
-      'blurQuotaTag', 'arrowQuotaTag',
+      'blurQuotaTag', 'arrowQuotaTag', 'rectQuotaTag',
       'colorLabel', 'colorSwatches', 'strokeField', 'strokeLabel', 'strokeValue', 'strokeSlider',
       'undoBtn', 'undoBtnText', 'redoBtn', 'redoBtnText', 'clearAnnBtn', 'clearAnnBtnText',
       'dropZone', 'canvasHolder', 'studioCanvas', 'dropOverlay', 'emptyTitle', 'emptySub',
@@ -176,6 +177,14 @@
         const arrows = countAnnotations('arrow');
         el.arrowQuotaTag.textContent = `${arrows}/${FREE_ARROW_LIMIT}`;
         el.arrowQuotaTag.classList.toggle('is-full', arrows >= FREE_ARROW_LIMIT);
+      }
+    }
+    if (el.rectQuotaTag) {
+      el.rectQuotaTag.classList.toggle('hidden', pro);
+      if (!pro) {
+        const rects = countAnnotations('rect');
+        el.rectQuotaTag.textContent = `${rects}/${FREE_RECT_LIMIT}`;
+        el.rectQuotaTag.classList.toggle('is-full', rects >= FREE_RECT_LIMIT);
       }
     }
   }
@@ -699,6 +708,11 @@
         el.proDialog.showModal();
         return;
       }
+      if (!isPro() && state.tool === 'rect' && countAnnotations('rect') >= FREE_RECT_LIMIT) {
+        showToast(t('toastRectLimit'));
+        el.proDialog.showModal();
+        return;
+      }
 
       state.isDrawing = true;
       el.studioCanvas.setPointerCapture(ev.pointerId);
@@ -808,6 +822,9 @@
           el.proDialog.showModal();
         } else if (!isPro() && d.type === 'arrow' && countAnnotations('arrow') >= FREE_ARROW_LIMIT) {
           showToast(t('toastArrowLimit'));
+          el.proDialog.showModal();
+        } else if (!isPro() && d.type === 'rect' && countAnnotations('rect') >= FREE_RECT_LIMIT) {
+          showToast(t('toastRectLimit'));
           el.proDialog.showModal();
         } else {
           normalizeBox(d);
@@ -1061,6 +1078,11 @@
       }
       if (!isPro() && next?.type === 'arrow' && countAnnotations('arrow') >= FREE_ARROW_LIMIT) {
         showToast(t('toastArrowLimit'));
+        el.proDialog.showModal();
+        return;
+      }
+      if (!isPro() && next?.type === 'rect' && countAnnotations('rect') >= FREE_RECT_LIMIT) {
+        showToast(t('toastRectLimit'));
         el.proDialog.showModal();
         return;
       }
