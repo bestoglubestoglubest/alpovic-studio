@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>InvoiceSnap — Freelancer Invoice &amp; Quote Studio</title>
+  <link rel="icon" type="image/png" href="icons/icon-48.png">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand-group">
+        <img src="icons/icon-48.png" alt="InvoiceSnap" class="brand-icon" width="32" height="32">
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-name">InvoiceSnap</span>
+            <span id="proStatusBadge" class="status-badge">Free</span>
+          </div>
+          <span class="brand-tagline" data-i18n="appTagline">Local Invoice &amp; Quote Studio</span>
+        </div>
+      </div>
+
+      <nav class="tab-bar" role="tablist" aria-label="Workspace Views">
+        <button id="tabBtnEditor" type="button" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panelEditor">
+          <span data-i18n="tabEditor">Invoice &amp; Quote Editor</span>
+        </button>
+        <button id="tabBtnLedger" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelLedger">
+          <span data-i18n="tabLedger">Client &amp; Payment Ledger</span>
+          <span class="pro-mini-pill" data-i18n="proPill">PRO</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="btnLangToggle" type="button" class="btn btn-icon-text" data-i18n-title="btnLangTooltip" title="Switch language">EN</button>
+        <button id="btnThemeToggle" type="button" class="btn btn-icon-text" data-i18n-title="btnThemeTooltip" title="Switch theme">☀</button>
+        <button id="btnOpenPro" type="button" class="btn btn-pro" data-i18n="btnUpgradePro">Pro — $15</button>
+        <button id="btnOpenSettings" type="button" class="btn btn-secondary" data-i18n="btnSettings">Settings</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- TAB 1: INVOICE & QUOTE EDITOR -->
+    <section id="panelEditor" class="workspace-panel" role="tabpanel" aria-labelledby="tabBtnEditor">
+      <div class="editor-toolbar no-print">
+        <div class="segmented-control" role="group" aria-label="Document Type">
+          <button id="btnTypeInvoice" type="button" class="seg-btn is-active" aria-pressed="true" data-i18n="docTypeInvoice">Invoice</button>
+          <button id="btnTypeQuote" type="button" class="seg-btn" aria-pressed="false" data-i18n="docTypeQuote">Quote</button>
+        </div>
+
+        <div class="toolbar-actions">
+          <button id="btnLoadSample" type="button" class="btn btn-secondary" data-i18n="btnLoadSample">Load Sample Invoice</button>
+          <button id="btnNewDocument" type="button" class="btn btn-secondary" data-i18n="btnNewDoc">New Document</button>
+          <button id="btnSaveToLedger" type="button" class="btn btn-secondary">
+            <span data-i18n="btnSaveLedger">Save to Ledger</span>
+            <span class="pro-mini-pill" data-i18n="proPill">PRO</span>
+          </button>
+          <button id="btnPrintPdf" type="button" class="btn btn-primary">
+            <span data-i18n="btnPrintPdf">Print / Save PDF</span>
+            <span id="printPdfQuota" class="btn-quota-badge"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="editor-split">
+        <!-- LEFT COLUMN: STRUCTURED FORM -->
+        <div class="editor-form-col no-print">
+          <!-- Card 1: Document Details & Branding -->
+          <section class="card">
+            <h2 class="card-title" data-i18n="sectionDocDetails">Document Details</h2>
+            <div class="field-grid-2">
+              <div class="field">
+                <label class="field-label" for="inputInvoiceNumber" data-i18n="labelDocNumber">Invoice / Quote #</label>
+                <input id="inputInvoiceNumber" type="text" class="field-input" autocomplete="off">
+              </div>
+              <div class="field">
+                <label class="field-label" for="selectCurrency" data-i18n="labelCurrency">Currency</label>
+                <select id="selectCurrency" class="field-input">
+                  <option value="USD">USD $</option>
+                  <option value="EUR">EUR €</option>
+                  <option value="GBP">GBP £</option>
+                  <option value="TRY">TRY ₺</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="inputIssueDate" data-i18n="labelIssueDate">Issue Date</label>
+                <input id="inputIssueDate" type="date" class="field-input">
+              </div>
+              <div class="field">
+                <label class="field-label" for="inputDueDate" data-i18n="labelDueDate">Due Date</label>
+                <input id="inputDueDate" type="date" class="field-input">
+              </div>
+            </div>
+
+            <div id="proBrandingControls" class="branding-row">
+              <div class="branding-col">
+                <span class="field-label" data-i18n="labelBrandLogo">Business Logo (PRO)</span>
+                <div class="logo-controls">
+                  <button id="btnUploadLogo" type="button" class="btn btn-sm btn-secondary" data-i18n="btnUploadLogo">Upload Logo</button>
+                  <input id="inputLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+                  <button id="btnRemoveLogo" type="button" class="btn btn-sm btn-danger-ghost" data-i18n="btnRemoveLogo" hidden>Remove</button>
+                  <span id="logoFileName" class="muted-hint" data-i18n="logoNone">No logo uploaded</span>
+                </div>
+              </div>
+              <div class="branding-col">
+                <span class="field-label" data-i18n="labelBrandAccent">Brand Accent (PRO)</span>
+                <div class="accent-swatches" role="group" aria-label="Brand Accent Color">
+                  <button id="btnAccentNavy" type="button" class="swatch-btn is-active" data-accent="navy" aria-pressed="true">
+                    <span class="swatch-dot swatch-navy"></span>
+                    <span data-i18n="accentNavy">Navy</span>
+                  </button>
+                  <button id="btnAccentEmerald" type="button" class="swatch-btn" data-accent="emerald" aria-pressed="false">
+                    <span class="swatch-dot swatch-emerald"></span>
+                    <span data-i18n="accentEmerald">Emerald</span>
+                  </button>
+                  <button id="btnAccentSlate" type="button" class="swatch-btn" data-accent="slate" aria-pressed="false">
+                    <span class="swatch-dot swatch-slate"></span>
+                    <span data-i18n="accentSlate">Slate</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Card 2: Your Business -->
+          <section class="card">
+            <h2 class="card-title" data-i18n="sectionBusiness">Your Business (From)</h2>
+            <div class="field-grid-2">
+              <div class="field field-span-2">
+                <label class="field-label" for="inputBizName" data-i18n="labelBizName">Business or Your Name</label>
+                <input id="inputBizName" type="text" class="field-input" data-i18n-placeholder="phBizName" placeholder="Studio North LLC">
+              </div>
+              <div class="field">
+                <label class="field-label" for="inputBizEmail" data-i18n="labelBizEmail">Email</label>
+                <input id="inputBizEmail" type="email" class="field-input" data-i18n-placeholder="phBizEmail" placeholder="billing@studionorth.co">
+              </div>
+              <div class="field">
+                <label class="field-label" for="inputBizTaxId" data-i18n="labelBizTaxId">Tax / VAT ID</label>
+                <input id="inputBizTaxId" type="text" class="field-input" data-i18n-placeholder="phBizTaxId" placeholder="US-84-2910482">
+              </div>
+              <div class="field field-span-2">
+                <label class="field-label" for="inputBizAddress" data-i18n="labelBizAddress">Address</label>
+                <textarea id="inputBizAddress" class="field-input field-textarea" rows="2" data-i18n-placeholder="phBizAddress"></textarea>
+              </div>
+              <div class="field field-span-2">
+                <label class="field-label" for="inputBizPayment" data-i18n="labelBizPayment">IBAN / Payment Instructions</label>
+                <textarea id="inputBizPayment" class="field-input field-textarea" rows="2" data-i18n-placeholder="phBizPayment"></textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- Card 3: Client -->
+          <section class="card">
+            <div class="card-head-row">
+              <h2 class="card-title" data-i18n="sectionClient">Client (Bill To)</h2>
+              <div class="client-quick-bar">
+                <select id="selectSavedClient" class="field-input field-input-sm" aria-label="Saved Clients">
+                  <option value="" data-i18n="savedClientDefault">Load saved client (PRO)...</option>
+                </select>
+                <button id="btnSaveClient" type="button" class="btn btn-sm btn-secondary" data-i18n="btnSaveClient">Save Client</button>
+              </div>
+            </div>
+            <div class="field-grid-2">
+              <div class="field">
+                <label class="field-label" for="inputClientName" data-i18n="labelClientName">Client Name / Company</label>
+                <input id="inputClientName" type="text" class="field-input" data-i18n-placeholder="phClientName" placeholder="Acme Digital Inc.">
+              </div>
+              <div class="field">
+                <label class="field-label" for="inputClientEmail" data-i18n="labelClientEmail">Client Email</label>
+                <input id="inputClientEmail" type="email" class="field-input" data-i18n-placeholder="phClientEmail" placeholder="accounts@acmedigital.io">
+              </div>
+              <div class="field field-span-2">
+                <label class="field-label" for="inputClientAddress" data-i18n="labelClientAddress">Client Address</label>
+                <textarea id="inputClientAddress" class="field-input field-textarea" rows="2" data-i18n-placeholder="phClientAddress"></textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- Card 4: Line Items -->
+          <section class="card">
+            <div class="card-head-row">
+              <h2 class="card-title" data-i18n="sectionItems">Line Items</h2>
+              <button id="btnAddLineItem" type="button" class="btn btn-sm btn-secondary">
+                <span data-i18n="btnAddItem">+ Add Item</span>
+                <span id="lineItemsQuota" class="btn-quota-muted"></span>
+              </button>
+            </div>
+            <div class="line-items-header">
+              <span data-i18n="colDesc">Description</span>
+              <span class="num-col" data-i18n="colQty">Qty</span>
+              <span class="num-col" data-i18n="colRate">Rate</span>
+              <span class="num-col" data-i18n="colTotal">Amount</span>
+              <span></span>
+            </div>
+            <div id="lineItemsContainer" class="line-items-list"></div>
+          </section>
+
+          <!-- Card 5: Tax, Discount & Notes -->
+          <section class="card">
+            <h2 class="card-title" data-i18n="sectionTotalsNotes">Tax, Discount &amp; Notes</h2>
+            <div class="field-grid-2">
+              <div class="field">
+                <label class="field-label" for="inputTaxRate" data-i18n="labelTaxRate">Tax (%)</label>
+                <input id="inputTaxRate" type="number" class="field-input" min="0" max="100" step="0.5" value="0">
+              </div>
+              <div class="field">
+                <label class="field-label" for="inputDiscountRate" data-i18n="labelDiscountRate">Discount (%)</label>
+                <input id="inputDiscountRate" type="number" class="field-input" min="0" max="100" step="0.5" value="0">
+              </div>
+              <div class="field field-span-2">
+                <label class="field-label" for="inputNotes" data-i18n="labelNotes">Notes &amp; Terms</label>
+                <textarea id="inputNotes" class="field-input field-textarea" rows="3" data-i18n-placeholder="phNotes"></textarea>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN: LIVE PAPER PREVIEW -->
+        <div class="editor-preview-col">
+          <div class="preview-chrome no-print">
+            <span id="previewLiveBadge" class="preview-label" data-i18n="previewLiveLabel">Live A4 Paper Preview</span>
+            <span id="previewTotalChip" class="preview-total-chip">$0.00</span>
+          </div>
+          <div class="paper-stage">
+            <article id="invoicePaper" class="invoice-paper" aria-label="Document Preview"></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CLIENT & PAYMENT LEDGER (PRO) -->
+    <section id="panelLedger" class="workspace-panel no-print" role="tabpanel" aria-labelledby="tabBtnLedger" hidden>
+      <!-- Pro Gate Card (visible when Free) -->
+      <div id="ledgerProGate" class="pro-gate-card">
+        <div class="pro-gate-badge">PRO — $15</div>
+        <h2 class="pro-gate-title" data-i18n="ledgerGateTitle">Client &amp; Payment Ledger</h2>
+        <p class="pro-gate-subtitle" data-i18n="ledgerGateSubtitle">
+          Track every invoice you send, spot overdue payments automatically, reuse client profiles in 1 click, and export formula-safe accounting CSV files.
+        </p>
+        <ul class="pro-feature-grid">
+          <li data-i18n="ledgerGateFeature1">4 Live Payment KPIs (Total Billed, Collected, Pending, Overdue)</li>
+          <li data-i18n="ledgerGateFeature2">Automatic Overdue Detection &amp; 1-Click Paid Toggle</li>
+          <li data-i18n="ledgerGateFeature3">Reusable Client Directory + Custom Logo &amp; 3 Brand Accents</li>
+          <li data-i18n="ledgerGateFeature4">RFC-4180 &amp; Formula-Safe Accounting CSV Export</li>
+        </ul>
+        <button id="btnLedgerUnlock" type="button" class="btn btn-primary btn-lg" data-i18n="ledgerGateCta">Unlock Pro — $15 Lifetime</button>
+      </div>
+
+      <!-- Full Ledger Workspace (visible when Pro Active) -->
+      <div id="ledgerWorkspace" class="ledger-workspace" hidden>
+        <!-- 4 Symmetrical KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label" data-i18n="kpiTotalBilled">Total Billed</span>
+            <strong id="kpiTotalBilled" class="kpi-value">$0.00</strong>
+            <span id="kpiTotalCount" class="kpi-sub">0 docs</span>
+          </div>
+          <div class="kpi-card kpi-paid">
+            <span class="kpi-label" data-i18n="kpiCollected">Collected</span>
+            <strong id="kpiCollected" class="kpi-value">$0.00</strong>
+            <span id="kpiCollectedCount" class="kpi-sub">0 docs</span>
+          </div>
+          <div class="kpi-card kpi-pending">
+            <span class="kpi-label" data-i18n="kpiPending">Pending</span>
+            <strong id="kpiPending" class="kpi-value">$0.00</strong>
+            <span id="kpiPendingCount" class="kpi-sub">0 docs</span>
+          </div>
+          <div class="kpi-card kpi-overdue">
+            <span class="kpi-label" data-i18n="kpiOverdue">Overdue</span>
+            <strong id="kpiOverdue" class="kpi-value">$0.00</strong>
+            <span id="kpiOverdueCount" class="kpi-sub">0 docs</span>
+          </div>
+        </div>
+
+        <!-- Filter Bar + Export CSV -->
+        <div class="ledger-toolbar">
+          <div class="filter-pills" role="group" aria-label="Status Filter">
+            <button id="filterAll" type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true" data-i18n="filterAll">All</button>
+            <button id="filterPaid" type="button" class="filter-pill" data-filter="paid" aria-pressed="false" data-i18n="filterPaid">Paid</button>
+            <button id="filterPending" type="button" class="filter-pill" data-filter="pending" aria-pressed="false" data-i18n="filterPending">Pending</button>
+            <button id="filterOverdue" type="button" class="filter-pill" data-filter="overdue" aria-pressed="false" data-i18n="filterOverdue">Overdue</button>
+          </div>
+          <button id="btnExportCsv" type="button" class="btn btn-primary" data-i18n="btnExportCsv">Export Accounting CSV</button>
+        </div>
+
+        <!-- Payment Tracker Table -->
+        <section class="card table-card">
+          <div class="table-scroll">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th data-i18n="thNumber">Document #</th>
+                  <th data-i18n="thClient">Client</th>
+                  <th data-i18n="thIssued">Issued</th>
+                  <th data-i18n="thDue">Due</th>
+                  <th class="num-col" data-i18n="thTotal">Total</th>
+                  <th data-i18n="thStatus">Status</th>
+                  <th class="actions-col" data-i18n="thActions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerTableBody"></tbody>
+            </table>
+          </div>
+          <p id="ledgerEmptyState" class="empty-state" data-i18n="ledgerEmpty"></p>
+        </section>
+
+        <!-- Saved Client Directory -->
+        <section class="card">
+          <div class="card-head-row">
+            <h2 class="card-title" data-i18n="sectionClientDir">Saved Client Directory</h2>
+            <span class="muted-hint" data-i18n="clientDirHint">Click any client to populate the Editor.</span>
+          </div>
+          <div id="clientDirectoryList" class="client-grid"></div>
+          <p id="clientDirectoryEmpty" class="empty-state" data-i18n="clientDirEmpty"></p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- SETTINGS MODAL -->
+  <dialog id="dialogSettings" class="modal-dialog no-print" closedby="any" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle" class="modal-title" data-i18n="settingsTitle">Settings</h2>
+        <button id="btnCloseSettings" type="button" class="modal-close" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-row">
+          <span class="settings-label" data-i18n="settingsThemeLabel">Appearance</span>
+          <div class="segmented-control">
+            <button id="btnThemeLight" type="button" class="seg-btn" data-i18n="themeLight">Light</button>
+            <button id="btnThemeDark" type="button" class="seg-btn" data-i18n="themeDark">Dark</button>
+            <button id="btnThemeSystem" type="button" class="seg-btn" data-i18n="themeSystem">System</button>
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <span class="settings-label" data-i18n="settingsLangLabel">Language</span>
+          <div class="segmented-control">
+            <button id="btnLangEn" type="button" class="seg-btn" data-i18n="langEn">English</button>
+            <button id="btnLangTr" type="button" class="seg-btn" data-i18n="langTr">Türkçe</button>
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <label class="settings-label" for="inputNextSeq" data-i18n="settingsSeqLabel">Next Auto-Increment Number</label>
+          <div class="inline-control">
+            <input id="inputNextSeq" type="number" class="field-input field-input-sm seq-input" min="1" step="1">
+            <button id="btnSaveSeq" type="button" class="btn btn-sm btn-secondary" data-i18n="btnSaveSeq">Update</button>
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <div class="settings-label" data-i18n="settingsLicenseLabel">License</div>
+            <div id="settingsLicenseStatus" class="muted-hint" data-i18n="settingsLicenseFree">Free Edition</div>
+          </div>
+          <button id="btnSettingsManagePro" type="button" class="btn btn-sm btn-secondary" data-i18n="btnSettingsPro">Activate / Manage Pro</button>
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <div class="settings-row">
+          <div>
+            <div class="settings-label" data-i18n="settingsDataLabel">Local Data</div>
+            <div class="muted-hint" data-i18n="settingsDataHint">All data stays 100% on your device in browser localStorage.</div>
+          </div>
+          <div>
+            <button id="btnResetAllData" type="button" class="btn btn-sm btn-danger-ghost" data-i18n="btnResetData">Reset All Local Data</button>
+            <div id="resetConfirmGroup" class="inline-control" hidden>
+              <button id="btnConfirmReset" type="button" class="btn btn-sm btn-danger" data-i18n="btnConfirmReset">Confirm Reset</button>
+              <button id="btnCancelReset" type="button" class="btn btn-sm btn-secondary" data-i18n="btnCancelReset">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-footer-link">
+          <a href="docs/privacy-policy.html" target="_blank" rel="noopener noreferrer" data-i18n="privacyLinkText">Privacy Policy (100% Local, Zero Tracking)</a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- PRO UPGRADE & INLINE LICENSE ACTIVATION MODAL -->
+  <dialog id="dialogPro" class="modal-dialog no-print" closedby="any" aria-labelledby="proModalTitle">
+    <div class="modal-card modal-card-pro">
+      <div class="modal-header">
+        <div>
+          <h2 id="proModalTitle" class="modal-title" data-i18n="proModalTitle">InvoiceSnap Pro</h2>
+          <p class="modal-subtitle" data-i18n="proModalSubtitle">One-time $15 payment. Lifetime access across Web App &amp; Browser Extension. Zero subscriptions.</p>
+        </div>
+        <button id="btnClosePro" type="button" class="modal-close" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <ul class="pro-checklist">
+          <li data-i18n="proFeat1">Unlimited clean PDF exports (removes footer branding) &amp; unlimited line items</li>
+          <li data-i18n="proFeat2">Custom Business Logo &amp; 3 Executive Brand Accents (Navy, Emerald, Slate)</li>
+          <li data-i18n="proFeat3">Payment Ledger with Paid / Pending / Overdue KPIs</li>
+          <li data-i18n="proFeat4">1-Click Reusable Client Directory</li>
+          <li data-i18n="proFeat5">Accounting CSV Export (Excel &amp; formula-injection safe)</li>
+        </ul>
+
+        <a id="linkGumroadCheckout" href="https://alpovic.gumroad.com/l/invoicesnap" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block" data-i18n="btnGetLicense">
+          Get Lifetime License ($15) on Gumroad
+        </a>
+
+        <div class="settings-divider"></div>
+
+        <div id="proKeyForm" class="license-box">
+          <label class="field-label" for="inputLicenseKey" data-i18n="labelLicenseKey">Already have a Gumroad license key?</label>
+          <div class="license-input-row">
+            <input id="inputLicenseKey" type="text" class="field-input" autocomplete="off" spellcheck="false" data-i18n-placeholder="phLicenseKey" placeholder="Paste license key...">
+            <button id="btnActivateLicense" type="button" class="btn btn-primary" data-i18n="btnActivateLicense">Activate License</button>
+          </div>
+          <p id="licenseFeedback" class="license-feedback" role="status" aria-live="polite"></p>
+        </div>
+
+        <div id="proActiveBox" class="pro-active-box" hidden>
+          <div class="pro-active-head">
+            <span class="status-pill status-paid" data-i18n="proActiveTitle">Pro License Activated</span>
+            <button id="btnDeactivateLicense" type="button" class="btn btn-xs btn-danger-ghost" data-i18n="btnDeactivateLicense">Deactivate on This Device</button>
+          </div>
+          <div id="proActiveKeyText" class="pro-active-meta"></div>
+          <div id="proActiveEmailText" class="pro-active-meta"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toastBanner" class="toast-banner no-print" role="status" aria-live="polite"></div>
+
+  <script defer src="js/config.js"></script>
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/calc.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/gumroad.js"></script>
+  <script defer src="js/preview.js"></script>
+  <script defer src="js/ledger.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

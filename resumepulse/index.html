@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResumePulse — Free ATS Resume Checker &amp; Job Match Scorer</title>
+  <meta name="description" content="Free, 100% private ATS resume checker. Upload your PDF resume and job description to get an instant 0-100 match score, missing keywords, weak bullet alerts, and AI rewrite prompts.">
+  <meta property="og:title" content="ResumePulse — Free ATS Resume Checker &amp; Job Match Scorer">
+  <meta property="og:description" content="Beat ATS filters before you apply. Runs 100% locally in your browser — your resume never leaves your device.">
+  <meta property="og:url" content="https://resumepulse-ats.netlify.app/">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://resumepulse-ats.netlify.app/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M16 34l9 9 23-23' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <header class="nav no-print">
+    <div class="container nav__inner">
+      <div class="brand">
+        <div class="brand__mark" aria-hidden="true">✓</div>
+        <span class="brand__name">ResumePulse</span>
+        <button type="button" id="planPillBtn" class="badge badge--free">FREE</button>
+      </div>
+      <div class="nav__actions">
+        <button type="button" id="historyBtn" class="btn btn--ghost btn--sm">History</button>
+        <button type="button" id="langToggleBtn" class="btn btn--ghost btn--sm" aria-label="Switch language">TR / EN</button>
+        <button type="button" id="themeToggleBtn" class="btn btn--ghost btn--sm" aria-label="Toggle theme">◐</button>
+        <button type="button" id="headerUpgradeBtn" class="btn btn--primary btn--sm">Unlock Pro</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page">
+    <!-- Hero -->
+    <section class="hero no-print">
+      <div class="privacy-pill">
+        <span class="privacy-pill__dot" aria-hidden="true"></span>
+        <span id="privacyPillText">100% Private — Runs locally in your browser</span>
+      </div>
+      <h1 id="heroTitle" class="hero__title">Beat ATS filters before you hit Apply.</h1>
+      <p id="heroSub" class="hero__sub"></p>
+      <div class="hero__demos">
+        <button type="button" id="demoTechBtn" class="btn btn--secondary btn--sm">Try Tech Demo</button>
+        <button type="button" id="demoMarketingBtn" class="btn btn--secondary btn--sm">Try Marketing Demo</button>
+      </div>
+    </section>
+
+    <!-- Dual Input Workspace -->
+    <section class="workspace no-print" aria-label="Resume and job description inputs">
+      <div class="input-card" id="resumeDropZone">
+        <div class="input-card__head">
+          <h2 id="resumeHeading" class="input-card__title">1. Your Resume / CV</h2>
+          <div class="input-card__tools">
+            <span id="resumeWordCount" class="muted-count">0 words</span>
+            <label class="btn btn--secondary btn--xs file-label">
+              <span id="uploadPdfText">Upload PDF / TXT</span>
+              <input type="file" id="resumeFileInput" accept=".pdf,.txt,.md,text/plain,application/pdf" hidden>
+            </label>
+          </div>
+        </div>
+        <textarea id="resumeInput" class="input-area" rows="12" placeholder="Paste your resume text here, or drop a PDF / TXT file above…"></textarea>
+      </div>
+
+      <div class="input-card">
+        <div class="input-card__head">
+          <h2 id="jdHeading" class="input-card__title">2. Target Job Description</h2>
+          <span id="jdWordCount" class="muted-count">0 words</span>
+        </div>
+        <textarea id="jdInput" class="input-area" rows="12" placeholder="Paste the full job posting (requirements, responsibilities, skills)…"></textarea>
+      </div>
+    </section>
+
+    <div class="analyze-bar no-print">
+      <button type="button" id="analyzeBtn" class="btn btn--primary btn--lg">Analyze ATS Match</button>
+      <button type="button" id="clearBtn" class="btn btn--ghost btn--lg">Clear</button>
+    </div>
+
+    <!-- Results Dashboard -->
+    <section id="resultsSection" class="results hidden" aria-live="polite">
+      <!-- Score Overview Card -->
+      <div class="card score-card">
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
+            <circle class="score-ring__bg" cx="70" cy="70" r="58"/>
+            <circle id="scoreRingFill" class="score-ring__fill" cx="70" cy="70" r="58" stroke-dasharray="364.42" stroke-dashoffset="364.42"/>
+          </svg>
+          <div class="score-ring__center">
+            <span id="scoreValue" class="score-ring__num">0</span>
+            <span class="score-ring__denom">/100</span>
+          </div>
+        </div>
+
+        <div class="score-meta">
+          <div id="scoreLabelText" class="eyebrow">ATS Match Score</div>
+          <h2 id="scoreVerdict" class="score-meta__verdict"></h2>
+          <p id="scoreRolePreview" class="score-meta__role"></p>
+          <div class="score-meta__actions no-print">
+            <button type="button" id="saveScanBtn" class="btn btn--secondary btn--sm">Save Score</button>
+            <button type="button" id="printReportBtn" class="btn btn--secondary btn--sm">
+              <span id="printReportText">Print / PDF Report</span>
+              <span class="pro-tag">PRO</span>
+            </button>
+            <button type="button" id="exportMdBtn" class="btn btn--secondary btn--sm">
+              <span id="exportMdText">Export (.md)</span>
+              <span class="pro-tag">PRO</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="dimensionsList" class="dimensions"></div>
+      </div>
+
+      <!-- Keyword Gap Analysis -->
+      <div class="card">
+        <div class="card__head">
+          <h3 id="keywordsTitle" class="card__title">Keyword Gap Analysis</h3>
+          <button type="button" id="copyMissingBtn" class="btn btn--secondary btn--xs no-print">Copy Missing Keywords</button>
+        </div>
+
+        <div class="kw-columns">
+          <div class="kw-col">
+            <div class="kw-col__head">
+              <span id="missingLabel" class="kw-col__title kw-col__title--miss">Missing from Resume</span>
+              <span id="missingCountBadge" class="count-pill count-pill--miss">0</span>
+            </div>
+            <div id="missingKeywordsList" class="pill-wrap"></div>
+            <button type="button" id="unlockKeywordsBtn" class="lock-banner hidden no-print"></button>
+          </div>
+
+          <div class="kw-col">
+            <div class="kw-col__head">
+              <span id="matchedLabel" class="kw-col__title kw-col__title--ok">Matched in Resume</span>
+              <span id="matchedCountBadge" class="count-pill count-pill--ok">0</span>
+            </div>
+            <div id="matchedKeywordsList" class="pill-wrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-column Audit Grid: Bullets + Technical Checks -->
+      <div class="audit-grid">
+        <div class="card">
+          <div class="card__head">
+            <h3 id="bulletsTitle" class="card__title">Bullet Point &amp; Impact Audit</h3>
+            <span id="metricsBadge" class="count-pill count-pill--ok"></span>
+          </div>
+          <p id="weakBulletsHeading" class="card__sub"></p>
+          <div id="weakBulletsList" class="bullet-list"></div>
+          <button type="button" id="unlockBulletsBtn" class="lock-banner hidden no-print"></button>
+        </div>
+
+        <div class="card">
+          <div class="card__head">
+            <h3 id="checksTitle" class="card__title">ATS Technical &amp; Structure Checks</h3>
+          </div>
+          <div id="checksList" class="checks-list"></div>
+        </div>
+      </div>
+
+      <!-- AI Tailor Prompts (Pro) -->
+      <div class="card no-print">
+        <div class="card__head">
+          <h3 id="aiTitle" class="card__title">AI Resume Tailor Prompts (Pro)</h3>
+          <span class="pro-tag">PRO</span>
+        </div>
+        <p id="aiDesc" class="card__sub"></p>
+        <div id="aiPromptsGrid" class="ai-grid"></div>
+      </div>
+
+      <!-- Natural JobFill Cross-Promo Banner -->
+      <div class="card promo-card no-print">
+        <div class="promo-card__body">
+          <div class="promo-card__badge">JF</div>
+          <div>
+            <h3 id="crossPromoTitle" class="promo-card__title">Ready to submit your optimized resume?</h3>
+            <p id="crossPromoDesc" class="promo-card__desc"></p>
+          </div>
+        </div>
+        <a id="crossPromoLink" href="https://alpovic.gumroad.com/" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">Get JobFill Extension</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Studio Footer -->
+  <footer class="footer no-print">
+    <div class="container footer__inner">
+      <span id="studioFooterText" class="footer__text">Built by Alpovic — Privacy-first productivity tools:</span>
+      <div class="footer__links">
+        <a id="linkJobFill" href="https://alpovic.gumroad.com/" target="_blank" rel="noopener noreferrer">JobFill</a>
+        <a id="linkPromptVault" href="https://alpovic.gumroad.com/l/promtvault" target="_blank" rel="noopener noreferrer">PromptVault</a>
+        <a id="linkScriptFlow" href="https://alpovic.gumroad.com/l/scriptflow" target="_blank" rel="noopener noreferrer">ScriptFlow</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+
+  <!-- History Modal -->
+  <dialog id="historyDialog" class="modal">
+    <div class="modal__head">
+      <h2 id="historyTitle" class="modal__title">Saved ATS Scans</h2>
+      <button type="button" class="icon-close" data-close-dialog aria-label="Close">✕</button>
+    </div>
+    <p id="historyFreeNote" class="modal__sub"></p>
+    <div id="historyList" class="history-list"></div>
+  </dialog>
+
+  <!-- Pro / Gumroad License Modal -->
+  <dialog id="proDialog" class="modal">
+    <div class="modal__head">
+      <h2 id="proTitle" class="modal__title">Unlock ResumePulse Pro</h2>
+      <button type="button" class="icon-close" data-close-dialog aria-label="Close">✕</button>
+    </div>
+    <p id="proSubtitle" class="modal__sub"></p>
+    <ul class="perk-list">
+      <li id="proPerk1"></li>
+      <li id="proPerk2"></li>
+      <li id="proPerk3"></li>
+      <li id="proPerk4"></li>
+    </ul>
+
+    <div id="proBuyBox" class="pro-box">
+      <a id="buyProLink" href="https://alpovic.gumroad.com/l/resumepulse" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--full">Get Lifetime Pro on Gumroad</a>
+      <div class="divider-label" id="haveKeyLabel">Already have a Gumroad license key?</div>
+      <div class="license-row">
+        <input type="text" id="licenseInput" class="text-input" placeholder="Paste your license key…" autocomplete="off" spellcheck="false">
+        <button type="button" id="activateLicenseBtn" class="btn btn--secondary btn--sm">Activate</button>
+      </div>
+    </div>
+
+    <div id="proActiveBox" class="pro-active hidden">
+      <div class="pro-active__status" id="proActiveStatus">Pro Active — All features unlocked</div>
+      <div class="pro-active__meta" id="proActiveMeta"></div>
+      <button type="button" id="deactivateLicenseBtn" class="btn btn--danger btn--xs">Deactivate License</button>
+    </div>
+  </dialog>
+
+  <script defer src="js/config.js"></script>
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/ats-engine.js"></script>
+  <script defer src="js/pdf-reader.js"></script>
+  <script defer src="js/pro.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

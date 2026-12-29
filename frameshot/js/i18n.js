@@ -1,0 +1,202 @@
+(function (global) {
+  'use strict';
+
+  const TRANSLATIONS = {
+    en: {
+      subtitle: 'Screenshot Mockup, Blur & Annotation Studio',
+      freeBadge: 'FREE',
+      proBadge: 'PRO',
+      captureScreen: 'Capture Screen',
+      pasteBtn: 'Paste (Ctrl+V)',
+      uploadBtn: 'Open Image',
+      sampleBtn: 'Sample',
+      settings: 'Settings',
+
+      // Left toolbar
+      toolsHeading: 'Privacy & Annotate',
+      toolSelect: 'Select / Resize',
+      toolEraser: 'Eraser',
+      toolSelectHint: 'Drag to move · Corners to resize · Del to remove',
+      toolBlur: 'Blur Redact',
+      toolPixel: 'Pixelate',
+      toolArrow: 'Arrow',
+      toolRect: 'Highlight Box',
+      toolStep: 'Step Badge ①',
+      toolText: 'Text Label',
+      toolSpotlight: 'Spotlight Dim',
+      colorLabel: 'Accent Color',
+      strokeLabel: 'Thickness / Blur',
+      textPrompt: 'Enter callout text:',
+      undoBtn: 'Undo',
+      redoBtn: 'Redo',
+      clearAnnBtn: 'Clear Markup',
+
+      // Empty state & canvas bar
+      emptyTitle: 'Paste (Ctrl+V), drop an image, or capture your screen',
+      emptySub: '100% local in your browser — screenshots never leave your device.',
+      copyClipboardBtn: 'Copy PNG',
+      downloadBtn: 'Download',
+      exportsLeftLabel: 'free left',
+      scaleLabel: 'Scale',
+      formatLabel: 'Format',
+
+      // Right inspector
+      styleHeading: 'Frame & Canvas',
+      aspectLabel: 'Canvas Size',
+      bgLabel: 'Background',
+      solidColorLabel: 'Custom Color',
+      frameLabel: 'Window Frame',
+      urlBarLabel: 'Browser URL Text',
+      paddingLabel: 'Padding',
+      radiusLabel: 'Corner Radius',
+      shadowLabel: 'Shadow',
+      insetLabel: 'Inner Frame',
+      tiltLabel: '3D Subtle Tilt',
+      watermarkLabel: 'Custom Brand Tag',
+      watermarkPlaceholder: 'e.g. made with @yourhandle',
+      savePresetBtn: 'Save Style Preset',
+      savedPresetsLabel: 'Saved Presets',
+
+      // Settings & Pro Modal
+      settingsTitle: 'Settings & Pro License',
+      langLabel: 'Language',
+      themeLabel: 'Theme',
+      themeDark: 'Dark',
+      themeLight: 'Light',
+      themeSystem: 'System',
+      licenseHeading: 'FrameShot Pro License',
+      licenseDescFree: 'Free Plan — 3 free exports, 1× PNG, 4 gradients, Blur, Arrows & Boxes.',
+      licenseDescPro: 'Pro Active — Unlimited exports, No-Frame Raw SS, 2×/3× Retina HD, 12+ backgrounds & all tools unlocked.',
+      licensePlaceholder: 'Enter Gumroad license key…',
+      activateBtn: 'Activate',
+      verifyingBtn: 'Verifying…',
+      deactivateBtn: 'Deactivate',
+      getProBtn: 'Get Lifetime Pro on Gumroad',
+      proModalTitle: 'Unlock FrameShot Pro',
+      proModalSub: 'One-time payment via Gumroad — unlocks Pro on both Web App & Browser Extension.',
+      proPerk1: 'Unlimited exports (no 3-download limit) + 2× Retina & 3× Ultra HD + WebP / JPEG',
+      proPerk2: 'Frameless Raw Screenshot mode, 12+ Mesh Gradients, Browser URL Bar & 3D Tilt',
+      proPerk3: 'Step Number Badges (①②③), Pixelate Redact, Spotlight Dim Focus & Text Labels',
+      proPerk4: 'Social & Store Canvas Presets (Gumroad, Product Hunt, Store 1280×800, 4:5) + Custom Brand Tag',
+      alreadyHaveKey: 'Already have a license key?',
+
+      // Toasts
+      toastPasted: 'Screenshot pasted onto canvas!',
+      toastCaptured: 'Screen frame captured cleanly!',
+      toastCaptureDenied: 'Screen capture cancelled or not permitted.',
+      toastCopied: 'Copied HD image to clipboard — paste anywhere!',
+      toastCopyFallback: 'Clipboard write blocked here — downloaded PNG instead.',
+      toastDownloaded: 'Image exported cleanly!',
+      toastExportLimit: 'Free limit reached (3/3 exports). Unlock FrameShot Pro for unlimited exports!',
+      toastPresetSaved: 'Style preset saved locally!',
+      toastLicenseOk: 'FrameShot Pro unlocked! Enjoy.',
+      toastLicenseErr: 'Invalid license key.',
+      toastLicenseNotCfg: 'Gumroad Product ID is not configured yet in config.js.',
+      toastLicenseDeactivated: 'License removed from this browser.'
+    },
+
+    tr: {
+      subtitle: 'Ekran Görüntüsü Mockup, Sansür & Not Stüdyosu',
+      freeBadge: 'ÜCRETSİZ',
+      proBadge: 'PRO',
+      captureScreen: 'Ekran Yakala',
+      pasteBtn: 'Yapıştır (Ctrl+V)',
+      uploadBtn: 'Görsel Aç',
+      sampleBtn: 'Örnek',
+      settings: 'Ayarlar',
+
+      // Left toolbar
+      toolsHeading: 'Sansür & Çizim',
+      toolSelect: 'Seç / Boyutlandır',
+      toolEraser: 'Silgi (Tıkla Sil)',
+      toolSelectHint: 'Sürükle taşı · Köşelerden boyutlandır · Del sil',
+      toolBlur: 'Bulanık Sansür',
+      toolPixel: 'Piksel Sansür',
+      toolArrow: 'Ok Çiz',
+      toolRect: 'Vurgu Kutusu',
+      toolStep: 'Adım Rozeti ①',
+      toolText: 'Metin Ekle',
+      toolSpotlight: 'Spot Odaklama',
+      colorLabel: 'Çizim Rengi',
+      strokeLabel: 'Kalınlık / Sansür',
+      textPrompt: 'Not metnini girin:',
+      undoBtn: 'Geri Al',
+      redoBtn: 'İleri Al',
+      clearAnnBtn: 'Çizimleri Temizle',
+
+      // Empty state & canvas bar
+      emptyTitle: 'Ctrl+V ile yapıştır, görsel sürükle veya Ekran Yakala’ya bas',
+      emptySub: 'Tarayıcında %100 yerel çalışır — ekran görüntülerin hiçbir sunucuya gitmez.',
+      copyClipboardBtn: 'Panoya Kopyala',
+      downloadBtn: 'İndir',
+      exportsLeftLabel: 'ücretsiz hak',
+      scaleLabel: 'Çözünürlük',
+      formatLabel: 'Format',
+
+      // Right inspector
+      styleHeading: 'Çerçeve & Arka Plan',
+      aspectLabel: 'Tuval Boyutu',
+      bgLabel: 'Arka Plan',
+      solidColorLabel: 'Özel Renk',
+      frameLabel: 'Pencere Çerçevesi',
+      urlBarLabel: 'Tarayıcı Adres Yazısı',
+      paddingLabel: 'Dış Boşluk',
+      radiusLabel: 'Köşe Yuvarlama',
+      shadowLabel: 'Gölge Derinliği',
+      insetLabel: 'İç Çerçeve',
+      tiltLabel: 'Hafif 3D Eğim',
+      watermarkLabel: 'Özel Marka İmzası',
+      watermarkPlaceholder: 'örn. @kullaniciadin',
+      savePresetBtn: 'Stil Şablonu Kaydet',
+      savedPresetsLabel: 'Kayıtlı Stiller',
+
+      // Settings & Pro Modal
+      settingsTitle: 'Ayarlar & Pro Lisans',
+      langLabel: 'Dil',
+      themeLabel: 'Tema',
+      themeDark: 'Koyu',
+      themeLight: 'Açık',
+      themeSystem: 'Sistem',
+      licenseHeading: 'FrameShot Pro Lisansı',
+      licenseDescFree: 'Ücretsiz Plan — 3 ücretsiz indirme hakkı, 1× PNG, 4 arka plan, Blur, Ok ve Kutu.',
+      licenseDescPro: 'Pro Aktif — Sınırsız indirme, Çerçevesiz Ham SS, 2×/3× Retina HD, 12+ arka plan ve tüm araçlar açık.',
+      licensePlaceholder: 'Gumroad lisans anahtarınızı girin…',
+      activateBtn: 'Etkinleştir',
+      verifyingBtn: 'Doğrulanıyor…',
+      deactivateBtn: 'Lisansı Kaldır',
+      getProBtn: 'Gumroad’dan Tek Seferlik Pro Al',
+      proModalTitle: 'FrameShot Pro’yu Açın',
+      proModalSub: 'Gumroad üzerinden tek seferlik ödeme — hem Web Uygulaması hem Tarayıcı Eklentisinde Pro açılır.',
+      proPerk1: 'Sınırsız indirme (3 indirme limiti kalkar) + 2× Retina & 3× Ultra HD + WebP / JPEG',
+      proPerk2: 'Çerçevesiz (Ham SS) modu, 12+ Pro Mesh Gradient, Tarayıcı URL Çubuğu ve 3D Eğim',
+      proPerk3: 'Adım Rozetleri (①②③), Piksel Sansür, Spot Işık Odaklama ve Metin Etiketleri',
+      proPerk4: 'Hazır Mağaza/Sosyal Boyutlar (Gumroad, Product Hunt, 1280×800, 4:5) + Özel Marka İmzası',
+      alreadyHaveKey: 'Zaten lisans anahtarınız var mı?',
+
+      // Toasts
+      toastPasted: 'Ekran görüntüsü tuvale yapıştırıldı!',
+      toastCaptured: 'Ekran görüntüsü yakalandı!',
+      toastCaptureDenied: 'Ekran yakalama iptal edildi.',
+      toastCopied: 'Görsel panoya kopyalandı — istediğin yere yapıştır!',
+      toastCopyFallback: 'Pano izni yok — bunun yerine PNG indirildi.',
+      toastDownloaded: 'Görsel başarıyla indirildi!',
+      toastExportLimit: 'Ücretsiz 3 indirme hakkınız doldu! Sınırsız indirme için FrameShot Pro’yu açın.',
+      toastPresetSaved: 'Stil şablonu kaydedildi!',
+      toastLicenseOk: 'FrameShot Pro etkinleştirildi! İyi kullanımlar.',
+      toastLicenseErr: 'Geçersiz lisans anahtarı.',
+      toastLicenseNotCfg: 'Gumroad Product ID henüz config.js içinde ayarlanmamış.',
+      toastLicenseDeactivated: 'Lisans bu tarayıcıdan kaldırıldı.'
+    }
+  };
+
+  function detectDefaultLang() {
+    const raw = (navigator.language || 'en').toLowerCase();
+    return raw.startsWith('tr') ? 'tr' : 'en';
+  }
+
+  function t(lang, key) {
+    return TRANSLATIONS[lang]?.[key] ?? TRANSLATIONS.en[key] ?? key;
+  }
+
+  global.FRAMESHOT_I18N = { TRANSLATIONS, detectDefaultLang, t };
+})(window);

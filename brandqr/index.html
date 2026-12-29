@@ -1,563 +1,469 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="dark light" />
-  <title>BrandQR Web — Forever-Static Logo &amp; Bulk QR Studio</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%234f46e5%22/%3E%3Cpath%20d%3D%22M14%2014h15v15H14V14zm4%204v7h7v-7h-7zm17-4h15v15H35V14zm4%204v7h7v-7h-7zM14%2035h15v15H14V35zm4%204v7h7v-7h-7zm17-4h6v6h-6v-6zm9%200h6v6h-6v-6zm-9%209h6v6h-6v-6zm9%200h6v6h-6v-6z%22%20fill%3D%22%23ffffff%22/%3E%3C/svg%3E" />
-  <meta name="description" content="Create forever-static QR codes with custom colors, rounded dots, center logo, vector SVG, 4K PNG, and bulk CSV generation — 100% locally in your browser." />
-  <style>
-    :root {
-      --bg: #161920;
-      --surface: #1d212b;
-      --surface-2: #242936;
-      --text: #e6e9f0;
-      --muted: #9aa3b2;
-      --border: rgba(228, 231, 238, 0.10);
-      --brand: #6366f1;
-      --brand-hover: #4f46e5;
-      --pro: #f59e0b;
-      --emerald: #34d399;
-      color-scheme: dark;
-      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); min-block-size: 100dvb; line-height: 1.45; }
-    a { color: inherit; text-decoration: none; }
-
-    .topbar {
-      position: sticky; inset-block-start: 0; z-index: 20;
-      background: rgba(22, 25, 32, 0.9); backdrop-filter: blur(12px);
-      border-block-end: 1px solid var(--border);
-      padding: 0.75rem 1.25rem;
-      display: flex; flex-wrap: wrap; align-items: safe center; justify-content: space-between; gap: 0.75rem;
-    }
-    .brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; }
-    .mark { inline-size: 34px; block-size: 34px; border-radius: 9px; background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; display: grid; place-items: center; font-weight: 900; }
-    .pill { font-size: 0.74rem; font-weight: 700; padding: 0.22rem 0.62rem; border-radius: 999px; background: rgba(52, 211, 153, 0.12); color: var(--emerald); }
-    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      font-weight: 700; font-size: 0.84rem; padding: 0.52rem 0.92rem; border-radius: 9px; cursor: pointer;
-      transition: border-color 140ms ease, transform 120ms ease, background 140ms ease;
-    }
-    .btn:hover { border-color: var(--brand); }
-    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-    .btn-primary:hover { background: var(--brand-hover); }
-    .btn-pro { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: transparent; color: #fff; }
-    .btn-danger { color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
-    .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 2px; gap: 2px; }
-    .seg button { border: 0; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.78rem; padding: 0.3rem 0.65rem; border-radius: 7px; cursor: pointer; }
-    .seg button.active { background: var(--brand); color: #fff; }
-
-    .container {
-      max-inline-size: 1200px; margin-inline: auto; padding: 1.25rem;
-      display: grid; grid-template-columns: minmax(320px, 490px) minmax(0, 1fr); gap: 1.25rem; align-items: start;
-    }
-    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 1.25rem; display: grid; gap: 1rem;
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-    .type-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-    .type-pill {
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
-      font-weight: 700; font-size: 0.78rem; padding: 0.35rem 0.7rem; border-radius: 999px; cursor: pointer;
-    }
-    .type-pill.active { background: var(--brand); color: #fff; border-color: var(--brand); }
-
-    label.field, .field { display: grid; gap: 0.28rem; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
-    input, select, textarea {
-      inline-size: 100%; font: inherit; font-size: 0.9rem; color: var(--text);
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.52rem 0.65rem;
-    }
-    input[type="color"] { block-size: 40px; padding: 0.2rem; cursor: pointer; }
-
-    .pro-tag {
-      font-size: 0.66rem; font-weight: 800; padding: 0.14rem 0.42rem; border-radius: 5px;
-      background: rgba(245, 158, 11, 0.18); color: #fbbf24; text-transform: uppercase; letter-spacing: 0.04em;
-    }
-    .pro-banner {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.13), rgba(99, 102, 241, 0.12));
-      border: 1px solid rgba(245, 158, 11, 0.32);
-      border-radius: 12px; padding: 0.95rem 1rem;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
-    }
-    .pro-banner strong { display: block; font-size: 0.92rem; color: #fde68a; }
-    .pro-banner small { display: block; font-size: 0.8rem; color: var(--muted); margin-block-start: 0.15rem; }
-
-    .preview-box {
-      display: grid; place-items: center; gap: 1rem; padding: 1.5rem;
-      background: var(--surface-2); border-radius: 14px; border: 1px solid var(--border);
-    }
-    canvas#qrCanvas {
-      inline-size: min(360px, 100%); block-size: auto;
-      border-radius: 16px; box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35); background: #fff;
-    }
-    .bulk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 0.85rem; }
-    .bulk-item {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 0.7rem; text-align: center; display: grid; gap: 0.4rem;
-    }
-    .bulk-item img { inline-size: 100%; block-size: auto; border-radius: 8px; background: #fff; }
-    .bulk-item small { font-size: 0.75rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-    dialog {
-      border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text);
-      padding: 1.4rem; inline-size: min(450px, 100% - 2rem); box-shadow: 0 24px 60px rgba(0,0,0,0.45);
-    }
-    dialog::backdrop { background: rgba(2, 6, 23, 0.7); backdrop-filter: blur(4px); }
-    .toast {
-      position: fixed; inset-block-end: 1.25rem; inset-inline-end: 1.25rem;
-      background: #0f172a; color: #fff; border: 1px solid var(--border);
-      padding: 0.65rem 1rem; border-radius: 10px; font-size: 0.85rem; font-weight: 600;
-      opacity: 0; pointer-events: none; transition: opacity 180ms ease; z-index: 60;
-    }
-    .toast.show { opacity: 1; }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>BrandQR — Forever Static Logo QR Studio</title>
+  <link rel="icon" type="image/png" href="icons/icon-48.png">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="mark">QR</div>
-      <span>BrandQR Web</span>
-      <span class="pill" data-i18n="pill">100% Static · Never Expires</span>
-    </div>
-    <div class="actions">
-      <a class="btn" href="../">← Alpovic Studios</a>
-      <div class="seg">
-        <button type="button" class="active" data-lang="en">EN</button>
-        <button type="button" data-lang="tr">TR</button>
-      </div>
-      <button type="button" class="btn btn-pro" id="btnPro">★ Unlock Pro</button>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- Left Controls -->
-    <section class="card">
-      <div>
-        <span style="font-size:0.78rem; font-weight:700; color:var(--muted); display:block; margin-block-end:0.45rem;" data-i18n="lbl_quick">QUICK PRESET</span>
-        <div class="type-row" id="quickTypes">
-          <button type="button" class="type-pill active" data-preset="url">URL / Link</button>
-          <button type="button" class="type-pill" data-preset="wifi">Wi-Fi</button>
-          <button type="button" class="type-pill" data-preset="whatsapp">WhatsApp</button>
-          <button type="button" class="type-pill" data-preset="email">Email</button>
+  <div class="app-shell">
+    <!-- Top Studio Header -->
+    <header class="top-bar no-print">
+      <div class="brand-group">
+        <img src="icons/icon-48.png" alt="BrandQR" class="brand-logo" width="36" height="36">
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1 class="brand-name">BrandQR</h1>
+            <span class="pill-local" data-i18n="localBadge">100% Local • Never Expires</span>
+          </div>
+          <p class="brand-tagline" data-i18n="appTagline">Forever Static Logo QR Studio</p>
         </div>
       </div>
 
-      <label class="field">
-        <span data-i18n="lbl_content">QR Content (URL, Text, Wi-Fi, Phone)</span>
-        <textarea id="qrText" rows="3">https://bestoglubestoglubest.github.io/alpovic-studio/</textarea>
-      </label>
+      <nav class="tab-switcher" role="tablist" aria-label="Workspace Tabs">
+        <button id="tabBtnDesigner" class="tab-btn is-active" type="button" role="tab" aria-selected="true" aria-controls="panelDesigner" data-i18n="tabDesigner">QR Designer</button>
+        <button id="tabBtnBulk" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelBulk">
+          <span data-i18n="tabBulk">Bulk CSV Generator</span>
+          <span class="pro-chip" data-i18n="proTag">PRO</span>
+        </button>
+      </nav>
 
-      <div class="grid-2">
-        <label class="field">
-          <span data-i18n="lbl_fg">QR Color</span>
-          <input type="color" id="fgColor" value="#1e1b4b" />
-        </label>
-        <label class="field">
-          <span data-i18n="lbl_bg">Background</span>
-          <input type="color" id="bgColor" value="#ffffff" />
-        </label>
+      <div class="header-actions">
+        <button id="btnOpenSettings" class="btn btn-ghost" type="button" data-i18n="btnSettings">Settings</button>
+        <button id="btnOpenPro" class="btn btn-primary" type="button" data-i18n="btnUpgrade">Upgrade Pro ($12)</button>
+        <span id="proStatusPill" class="pro-active-pill is-hidden" data-i18n="btnProActive">Pro Active</span>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- TAB 1: QR DESIGNER -->
+      <section id="panelDesigner" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnDesigner">
+        <div class="designer-grid">
+          <!-- Left Column: Controls -->
+          <div class="controls-column no-print">
+            <!-- Card 1: Payload & Templates -->
+            <div class="studio-card">
+              <div class="card-header">
+                <h2 class="card-title" data-i18n="sectionPayload">1. QR Content &amp; Template</h2>
+                <button id="btnLoadDemo" class="btn btn-subtle btn-sm" type="button" data-i18n="btnLoadDemo">Load Demo QR</button>
+              </div>
+
+              <div class="template-grid" role="group" aria-label="QR Template Type">
+                <button class="tpl-btn is-active" type="button" data-template="url" data-i18n="tplUrl">URL / Link</button>
+                <button class="tpl-btn" type="button" data-template="wifi" data-pro="true">
+                  <span data-i18n="tplWifi">Wi-Fi</span>
+                  <span class="pro-chip tpl-pro-chip" data-i18n="proTag">PRO</span>
+                </button>
+                <button class="tpl-btn" type="button" data-template="vcard" data-pro="true">
+                  <span data-i18n="tplVcard">vCard</span>
+                  <span class="pro-chip tpl-pro-chip" data-i18n="proTag">PRO</span>
+                </button>
+                <button class="tpl-btn" type="button" data-template="whatsapp" data-pro="true">
+                  <span data-i18n="tplWhatsapp">WhatsApp</span>
+                  <span class="pro-chip tpl-pro-chip" data-i18n="proTag">PRO</span>
+                </button>
+                <button class="tpl-btn" type="button" data-template="email" data-pro="true">
+                  <span data-i18n="tplEmail">Email</span>
+                  <span class="pro-chip tpl-pro-chip" data-i18n="proTag">PRO</span>
+                </button>
+                <button class="tpl-btn" type="button" data-template="text" data-i18n="tplText">Plain Text</button>
+              </div>
+
+              <!-- URL Fields -->
+              <div id="fieldsUrl" class="template-fields">
+                <div class="field-group">
+                  <label for="inputUrl" class="field-label" data-i18n="lblUrl">Destination URL</label>
+                  <input id="inputUrl" class="text-input" type="text" autocomplete="off" data-i18n-placeholder="phUrl" placeholder="https://yourbrand.com/menu" value="https://alpovic.gumroad.com/l/brandqr">
+                </div>
+              </div>
+
+              <!-- Wi-Fi Fields -->
+              <div id="fieldsWifi" class="template-fields is-hidden">
+                <div class="field-row-2">
+                  <div class="field-group">
+                    <label for="inputWifiSsid" class="field-label" data-i18n="lblWifiSsid">Network Name (SSID)</label>
+                    <input id="inputWifiSsid" class="text-input" type="text" autocomplete="off" data-i18n-placeholder="phWifiSsid" placeholder="Studio_Guest_5G">
+                  </div>
+                  <div class="field-group">
+                    <label for="inputWifiEnc" class="field-label" data-i18n="lblWifiEnc">Security Type</label>
+                    <select id="inputWifiEnc" class="select-input">
+                      <option value="WPA" data-i18n="wifiWpa">WPA / WPA2 / WPA3</option>
+                      <option value="WEP" data-i18n="wifiWep">WEP</option>
+                      <option value="nopass" data-i18n="wifiNone">No Password (Open)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label for="inputWifiPass" class="field-label" data-i18n="lblWifiPass">Password</label>
+                  <input id="inputWifiPass" class="text-input" type="text" autocomplete="off" data-i18n-placeholder="phWifiPass" placeholder="Leave empty if open">
+                </div>
+                <label class="checkbox-row">
+                  <input id="inputWifiHidden" type="checkbox">
+                  <span data-i18n="lblWifiHidden">Hidden network</span>
+                </label>
+              </div>
+
+              <!-- vCard Fields -->
+              <div id="fieldsVcard" class="template-fields is-hidden">
+                <div class="field-row-2">
+                  <div class="field-group">
+                    <label for="inputVcardFirst" class="field-label" data-i18n="lblVcardFirst">First Name</label>
+                    <input id="inputVcardFirst" class="text-input" type="text" autocomplete="off" data-i18n-placeholder="phVcardFirst" placeholder="Alex">
+                  </div>
+                  <div class="field-group">
+                    <label for="inputVcardLast" class="field-label" data-i18n="lblVcardLast">Last Name</label>
+                    <input id="inputVcardLast" class="text-input" type="text" autocomplete="off" data-i18n-placeholder="phVcardLast" placeholder="Morgan">
+                  </div>
+                </div>
+                <div class="field-row-2">
+                  <div class="field-group">
+                    <label for="inputVcardOrg" class="field-label" data-i18n="lblVcardOrg">Company / Brand</label>
+                    <input id="inputVcardOrg" class="text-input" type="text" autocomplete="off" data-i18n-placeholder="phVcardOrg" placeholder="Northstar Studio">
+                  </div>
+                  <div class="field-group">
+                    <label for="inputVcardTitle" class="field-label" data-i18n="lblVcardTitle">Role / Title</label>
+                    <input id="inputVcardTitle" class="text-input" type="text" autocomplete="off" data-i18n-placeholder="phVcardTitle" placeholder="Creative Director">
+                  </div>
+                </div>
+                <div class="field-row-2">
+                  <div class="field-group">
+                    <label for="inputVcardPhone" class="field-label" data-i18n="lblVcardPhone">Phone</label>
+                    <input id="inputVcardPhone" class="text-input" type="text" autocomplete="off" data-i18n-placeholder="phVcardPhone" placeholder="+1 555 014 2890">
+                  </div>
+                  <div class="field-group">
+                    <label for="inputVcardEmail" class="field-label" data-i18n="lblVcardEmail">Email</label>
+                    <input id="inputVcardEmail" class="text-input" type="email" autocomplete="off" data-i18n-placeholder="phVcardEmail" placeholder="alex@northstar.studio">
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label for="inputVcardUrl" class="field-label" data-i18n="lblVcardUrl">Website</label>
+                  <input id="inputVcardUrl" class="text-input" type="text" autocomplete="off" data-i18n-placeholder="phVcardUrl" placeholder="https://northstar.studio">
+                </div>
+              </div>
+
+              <!-- WhatsApp Fields -->
+              <div id="fieldsWhatsapp" class="template-fields is-hidden">
+                <div class="field-group">
+                  <label for="inputWaPhone" class="field-label" data-i18n="lblWaPhone">WhatsApp Number (with country code)</label>
+                  <input id="inputWaPhone" class="text-input" type="text" autocomplete="off" data-i18n-placeholder="phWaPhone" placeholder="+1 555 014 2890">
+                </div>
+                <div class="field-group">
+                  <label for="inputWaText" class="field-label" data-i18n="lblWaText">Pre-filled Message (optional)</label>
+                  <textarea id="inputWaText" class="textarea-input" rows="2" data-i18n-placeholder="phWaText" placeholder="Hello! I scanned your QR code."></textarea>
+                </div>
+              </div>
+
+              <!-- Email Fields -->
+              <div id="fieldsEmail" class="template-fields is-hidden">
+                <div class="field-group">
+                  <label for="inputEmailTo" class="field-label" data-i18n="lblEmailTo">Recipient Email</label>
+                  <input id="inputEmailTo" class="text-input" type="email" autocomplete="off" data-i18n-placeholder="phEmailTo" placeholder="hello@yourbrand.com">
+                </div>
+                <div class="field-group">
+                  <label for="inputEmailSubj" class="field-label" data-i18n="lblEmailSubj">Subject (optional)</label>
+                  <input id="inputEmailSubj" class="text-input" type="text" autocomplete="off" data-i18n-placeholder="phEmailSubj" placeholder="Inquiry via QR Code">
+                </div>
+                <div class="field-group">
+                  <label for="inputEmailBody" class="field-label" data-i18n="lblEmailBody">Message (optional)</label>
+                  <textarea id="inputEmailBody" class="textarea-input" rows="2" data-i18n-placeholder="phEmailBody" placeholder="Hi team,"></textarea>
+                </div>
+              </div>
+
+              <!-- Plain Text Fields -->
+              <div id="fieldsText" class="template-fields is-hidden">
+                <div class="field-group">
+                  <label for="inputPlainText" class="field-label" data-i18n="lblPlainText">Text Content</label>
+                  <textarea id="inputPlainText" class="textarea-input" rows="3" data-i18n-placeholder="phPlainText" placeholder="Enter any static text, coupon code, or note..."></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: Design, Colors, Contrast & Pro Brand Logo -->
+            <div class="studio-card">
+              <div class="card-header">
+                <h2 class="card-title" data-i18n="sectionDesign">2. Brand Design &amp; Safety</h2>
+                <div class="inline-btn-group">
+                  <button id="btnSwapColors" class="btn btn-subtle btn-sm" type="button" data-i18n="btnSwapColors">Swap</button>
+                  <button id="btnResetColors" class="btn btn-subtle btn-sm" type="button" data-i18n="btnResetColors">Reset</button>
+                </div>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field-group">
+                  <label for="inputFgHex" class="field-label" data-i18n="lblFgColor">QR Foreground</label>
+                  <div class="color-control">
+                    <input id="inputFgColor" class="color-swatch" type="color" value="#0f172a" aria-label="Foreground Color Picker">
+                    <input id="inputFgHex" class="text-input mono-input" type="text" value="#0f172a" maxlength="7" autocomplete="off">
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label for="inputBgHex" class="field-label" data-i18n="lblBgColor">Background</label>
+                  <div class="color-control">
+                    <input id="inputBgColor" class="color-swatch" type="color" value="#ffffff" aria-label="Background Color Picker">
+                    <input id="inputBgHex" class="text-input mono-input" type="text" value="#ffffff" maxlength="7" autocomplete="off">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live WCAG Scannability Contrast Meter -->
+              <div id="contrastBox" class="contrast-meter is-safe" role="status" aria-live="polite">
+                <div class="contrast-top">
+                  <span class="contrast-label">
+                    <span data-i18n="contrastLabel">Scannability Contrast</span>:
+                    <strong id="contrastRatioText">17.85:1</strong>
+                  </span>
+                  <span id="contrastBadge" class="status-badge is-safe" data-i18n="contrastSafe">SCAN SAFE</span>
+                </div>
+                <p id="contrastHint" class="contrast-hint" data-i18n="contrastHintSafe">Excellent contrast for phone cameras and print.</p>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field-group">
+                  <label for="selectEcc" class="field-label" data-i18n="lblEcc">Error Correction</label>
+                  <select id="selectEcc" class="select-input">
+                    <option value="M" data-i18n="eccM">M — Standard (15%)</option>
+                    <option value="Q" data-i18n="eccQ">Q — Quartile (25%)</option>
+                    <option value="H" data-i18n="eccH">H — High / Logo Ready (30%)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <div class="label-with-value">
+                    <label for="inputMargin" class="field-label" data-i18n="lblMargin">Quiet Zone Margin</label>
+                    <span id="marginValueText" class="range-value">4 mod</span>
+                  </div>
+                  <input id="inputMargin" class="range-input" type="range" min="1" max="8" step="1" value="4">
+                </div>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field-group">
+                  <label for="selectStyle" class="field-label" data-i18n="lblStyle">Module Style</label>
+                  <select id="selectStyle" class="select-input">
+                    <option value="square" data-i18n="styleSquare">Square (Free)</option>
+                    <option value="rounded" data-i18n="styleRounded">Rounded Dots (PRO)</option>
+                    <option value="dots" data-i18n="styleDots">Classic Dots (PRO)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="inputFrameCta" class="field-label" data-i18n="lblFrameCta">Bottom CTA Banner (PRO)</label>
+                  <input id="inputFrameCta" class="text-input" type="text" maxlength="36" autocomplete="off" data-i18n-placeholder="phFrameCta" placeholder="e.g. SCAN ME">
+                </div>
+              </div>
+
+              <!-- Pro Center Brand Logo -->
+              <div class="logo-section">
+                <div class="label-with-value">
+                  <span class="field-label" data-i18n="lblLogoUpload">Center Brand Logo (PRO)</span>
+                  <div class="inline-btn-group">
+                    <button id="btnChooseLogo" class="btn btn-subtle btn-sm" type="button" data-i18n="btnChooseLogo">Upload Logo (PNG / SVG)</button>
+                    <button id="btnRemoveLogo" class="btn btn-ghost btn-sm is-hidden" type="button" data-i18n="btnRemoveLogo">Remove</button>
+                  </div>
+                </div>
+                <input id="inputLogoFile" class="is-hidden" type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp">
+
+                <div id="logoScaleWrap" class="logo-scale-wrap is-hidden">
+                  <div class="label-with-value">
+                    <label for="inputLogoScale" class="field-label" data-i18n="lblLogoScale">Logo Safe-Zone Size</label>
+                    <span id="logoScaleValue" class="range-value">20%</span>
+                  </div>
+                  <input id="inputLogoScale" class="range-input" type="range" min="14" max="24" step="1" value="20">
+                  <p id="logoEccNotice" class="logo-notice" data-i18n="logoEccNotice">Logo active — Error Correction locked to H (30%) with white safe-zone.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Sticky Live Preview & Exports -->
+          <div class="preview-column">
+            <div class="studio-card preview-card">
+              <div class="card-header">
+                <h2 class="card-title" data-i18n="previewTitle">Live Forever-Static Preview</h2>
+                <span class="pill-static" data-i18n="metaStatic">Direct Static Matrix</span>
+              </div>
+
+              <div class="canvas-stage">
+                <canvas id="previewCanvas" class="qr-canvas" width="512" height="512" aria-label="Generated QR Code Preview"></canvas>
+                <p id="previewError" class="preview-error is-hidden" role="alert"></p>
+              </div>
+
+              <div class="meta-strip">
+                <div class="meta-cell">
+                  <span class="meta-key" data-i18n="metaVersion">Version</span>
+                  <strong id="metaVersionVal" class="meta-val">V3 (29×29)</strong>
+                </div>
+                <div class="meta-cell">
+                  <span class="meta-key" data-i18n="metaEcc">ECC</span>
+                  <strong id="metaEccVal" class="meta-val">M (15%)</strong>
+                </div>
+                <div class="meta-cell">
+                  <span class="meta-key" data-i18n="metaBytes">Payload</span>
+                  <strong id="metaBytesVal" class="meta-val">37 B</strong>
+                </div>
+              </div>
+
+              <div class="export-grid no-print">
+                <button id="btnDownloadPng" class="btn btn-primary" type="button">Download PNG 512px (2/2 Free)</button>
+                <button id="btnCopyPng" class="btn btn-secondary" type="button" data-i18n="btnCopyPng">Copy PNG</button>
+                <button id="btnDownloadSvg" class="btn btn-pro-outline" type="button" data-i18n="btnDownloadSvg">Vector SVG (PRO)</button>
+                <button id="btnDownloadPng2k" class="btn btn-pro-outline" type="button" data-i18n="btnDownloadPng2k">Print PNG 2048px (PRO)</button>
+              </div>
+
+              <p class="preview-footnote no-print" data-i18n="previewNote">Encoded directly into the matrix — zero tracking redirects, never expires.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BULK CSV GENERATOR (PRO) -->
+      <section id="panelBulk" class="tab-panel is-hidden" role="tabpanel" aria-labelledby="tabBtnBulk">
+        <div id="bulkProBanner" class="pro-banner no-print">
+          <div class="pro-banner-copy">
+            <h2 class="pro-banner-title" data-i18n="bulkProBannerTitle">Unlock Bulk CSV Generator with BrandQR Pro</h2>
+            <p class="pro-banner-desc" data-i18n="bulkProBannerDesc">Generate up to 200 forever-static QR codes in one click, print clean multi-card PDF sheets, and download all vector SVGs.</p>
+          </div>
+          <button id="btnUnlockBulk" class="btn btn-primary" type="button" data-i18n="btnUnlockBulk">Unlock Pro — $12 Lifetime</button>
+        </div>
+
+        <div class="studio-card no-print">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" data-i18n="bulkTitle">Bulk CSV-to-QR Batch Studio</h2>
+              <p class="card-subtitle" data-i18n="bulkSubtitle">Drop a CSV (Label,URL) to generate a print-ready QR sheet or export all SVG/PNG files locally.</p>
+            </div>
+            <div class="inline-btn-group">
+              <button id="btnLoadSampleCsv" class="btn btn-secondary btn-sm" type="button" data-i18n="btnLoadSampleCsv">Load Sample CSV (6 Items)</button>
+              <button id="btnUploadCsv" class="btn btn-subtle btn-sm" type="button" data-i18n="btnUploadCsv">Upload CSV File</button>
+              <button id="btnClearCsv" class="btn btn-ghost btn-sm" type="button" data-i18n="btnClearCsv">Clear</button>
+              <input id="inputCsvFile" class="is-hidden" type="file" accept=".csv,text/csv,text/plain">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="inputCsvText" class="field-label" data-i18n="lblCsvInput">CSV Data (Label, Content per line)</label>
+            <textarea id="inputCsvText" class="textarea-input mono-input" rows="5" data-i18n-placeholder="phCsvInput" placeholder="Table 01,https://bistro.example/menu?t=1&#10;Table 02,https://bistro.example/menu?t=2"></textarea>
+          </div>
+
+          <div class="bulk-toolbar">
+            <div class="bulk-counter">
+              <strong id="bulkCountVal">0</strong>
+              <span data-i18n="bulkCountLabel">QR Codes Ready</span>
+            </div>
+            <div class="inline-btn-group">
+              <button id="btnPrintSheet" class="btn btn-primary" type="button" data-i18n="btnPrintSheet">Print QR Sheet / Save PDF</button>
+              <button id="btnExportAllSvg" class="btn btn-secondary" type="button" data-i18n="btnExportAllSvg">Download All SVGs</button>
+              <button id="btnExportAllPng" class="btn btn-secondary" type="button" data-i18n="btnExportAllPng">Download All PNGs</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="bulkEmptyState" class="empty-state no-print" data-i18n="bulkEmptyState">
+          Paste CSV rows above or click "Load Sample CSV (6 Items)" to preview your batch QR grid.
+        </div>
+
+        <div id="bulkGrid" class="bulk-grid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="app-footer no-print">
+      <span data-i18n="footerPrivacy">100% Local Processing • Zero Analytics</span>
+      <span class="footer-sep">•</span>
+      <a href="docs/privacy-policy.html" target="_blank" rel="noopener noreferrer" class="footer-link" data-i18n="footerPrivacyLink">Privacy Policy</a>
+    </footer>
+  </div>
+
+  <!-- Native <dialog closedby="any"> Settings Modal -->
+  <dialog id="settingsDialog" class="studio-dialog" closedby="any" aria-labelledby="settingsModalHeading">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h2 id="settingsModalHeading" class="dialog-title" data-i18n="settingsTitle">Studio Settings</h2>
+        <button id="btnCloseSettings" class="icon-close-btn" type="button" aria-label="Close">×</button>
       </div>
 
-      <div class="grid-2">
-        <label class="field">
-          <span data-i18n="lbl_style">Dot Style</span>
-          <select id="dotStyle">
-            <option value="rounded" selected>Rounded Dots</option>
-            <option value="square">Classic Square</option>
+      <div class="dialog-body">
+        <div class="field-group">
+          <label for="selectTheme" class="field-label" data-i18n="lblTheme">Appearance Theme</label>
+          <select id="selectTheme" class="select-input">
+            <option value="system" data-i18n="themeSystem">System</option>
+            <option value="dark" data-i18n="themeDark">Dark</option>
+            <option value="light" data-i18n="themeLight">Light</option>
           </select>
-        </label>
-        <label class="field">
-          <span data-i18n="lbl_size">Export Size</span>
-          <select id="qrSize">
-            <option value="512">512 × 512 (Free)</option>
-            <option value="1024" selected>1024 × 1024 HD (Free)</option>
-            <option value="2048">2048 × 2048 4K [PRO]</option>
+        </div>
+
+        <div class="field-group">
+          <label for="selectLang" class="field-label" data-i18n="lblLanguage">Language</label>
+          <select id="selectLang" class="select-input">
+            <option value="en" data-i18n="langEn">English</option>
+            <option value="tr" data-i18n="langTr">Türkçe</option>
           </select>
-        </label>
-      </div>
+        </div>
 
-      <label class="field">
-        <span data-i18n="lbl_label">Bottom Frame Text (Optional)</span>
-        <input id="qrLabel" value="Scan Me" placeholder="Scan Me · Menu · Wi-Fi" />
-      </label>
-
-      <div class="field">
-        <span data-i18n="lbl_logo">Center Brand Logo (PNG / SVG)</span>
-        <div style="display:flex; gap:0.45rem; align-items:center;">
-          <input type="file" id="logoFile" accept="image/*" style="min-inline-size:0; flex:1;" />
-          <button type="button" class="btn btn-danger" id="btnRemoveLogo" style="display:none; flex-shrink:0;" data-i18n="btn_rm">Remove</button>
+        <div class="license-status-card">
+          <div>
+            <span class="field-label" data-i18n="lblLicenseStatus">License Status</span>
+            <p id="settingsLicenseText" class="license-status-val" data-i18n="statusFree">Free Edition</p>
+          </div>
+          <div class="inline-btn-group">
+            <button id="btnOpenProFromSettings" class="btn btn-primary btn-sm" type="button" data-i18n="btnOpenProFromSettings">Activate / Upgrade Pro</button>
+            <button id="btnDeactivatePro" class="btn btn-ghost btn-sm is-hidden" type="button" data-i18n="btnDeactivatePro">Deactivate License</button>
+          </div>
         </div>
       </div>
 
-      <div style="border-block-start:1px solid var(--border); padding-block-start:0.9rem; display:grid; gap:0.55rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="font-size:0.86rem;" data-i18n="bulk_title">Bulk Batch QR Generator</strong>
-          <span class="pro-tag">Free: 3 · Pro: Unlimited</span>
-        </div>
-        <textarea id="bulkInput" rows="3" placeholder="Menu, https://example.com/menu&#10;Instagram, https://instagram.com/yourbrand&#10;Review, https://g.page/r/yourshop"></textarea>
-        <button type="button" class="btn" id="btnBulk" data-i18n="btn_bulk">Generate Bulk QR Cards</button>
+      <div class="dialog-footer">
+        <button id="btnDoneSettings" class="btn btn-secondary" type="button" data-i18n="btnClose">Close</button>
       </div>
-    </section>
-
-    <!-- Right Live Preview + Pro Card -->
-    <section class="card">
-      <div class="preview-box">
-        <canvas id="qrCanvas" width="1024" height="1140"></canvas>
-        <div style="display:flex; flex-wrap:wrap; gap:0.6rem; justify-content:center;">
-          <button type="button" class="btn btn-primary" id="btnPng" data-i18n="btn_png">Download PNG</button>
-          <button type="button" class="btn" id="btnSvg">
-            <span data-i18n="btn_svg">Vector SVG</span>
-            <span class="pro-tag" id="svgProTag">PRO</span>
-          </button>
-        </div>
-        <small style="color:var(--muted); text-align:center;" data-i18n="qr_note">Instant 100% static QR — works offline forever, zero redirect expiry traps.</small>
-      </div>
-
-      <div class="pro-banner" id="proBanner">
-        <div>
-          <strong data-i18n="pro_card_t">★ Upgrade to BrandQR Pro (One-Time License)</strong>
-          <small data-i18n="pro_card_d">Unlock Vector SVG for print/Illustrator, 4K 2048px PNGs, and unlimited bulk CSV QR batches.</small>
-        </div>
-        <button type="button" class="btn btn-pro" id="btnBannerPro" data-i18n="pro_card_btn">Unlock Pro →</button>
-      </div>
-
-      <div id="bulkSection" style="display:none; gap:0.75rem;">
-        <strong style="font-size:0.9rem;" data-i18n="bulk_res">Generated Bulk QRs (Click any to download PNG)</strong>
-        <div class="bulk-grid" id="bulkGrid"></div>
-      </div>
-    </section>
-  </main>
-
-  <dialog id="proDialog">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-block-end:0.75rem;">
-      <h3 style="margin:0;" data-i18n="modal_t">Unlock BrandQR Pro (One-Time)</h3>
-      <button type="button" class="btn" id="btnClosePro">✕</button>
-    </div>
-    <p style="margin:0 0 0.75rem; color:var(--muted); font-size:0.88rem;" data-i18n="modal_sub">
-      Pay once on Gumroad — no monthly QR subscriptions ever. Unlocks Vector SVG export, 4K 2048px print PNGs, and unlimited bulk QR generation.
-    </p>
-    <div style="display:grid; gap:0.65rem;">
-      <a class="btn btn-pro" href="https://alpovic.gumroad.com/l/brandqr" target="_blank" rel="noopener" data-i18n="modal_buy">Get Lifetime BrandQR Pro on Gumroad →</a>
-      <input id="licenseInput" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" />
-      <div style="display:flex; gap:0.5rem;">
-        <button type="button" class="btn btn-primary" id="btnActivate" style="flex:1;" data-i18n="modal_act">Activate License</button>
-        <button type="button" class="btn btn-danger" id="btnDeactivate" style="display:none;" data-i18n="modal_deact">Deactivate</button>
-      </div>
-      <small id="licenseMsg" style="color:var(--muted);"></small>
     </div>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Native <dialog closedby="any"> Pro Upgrade & Inline Gumroad License Activation Modal -->
+  <dialog id="proDialog" class="studio-dialog studio-dialog-pro" closedby="any" aria-labelledby="proModalHeading">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <div>
+          <span class="pro-chip">PRO</span>
+          <h2 id="proModalHeading" class="dialog-title" data-i18n="proModalTitle">BrandQR Pro — $12 Lifetime</h2>
+        </div>
+        <button id="btnClosePro" class="icon-close-btn" type="button" aria-label="Close">×</button>
+      </div>
 
-  <!-- Bundled QR encoder (100% offline, zero external CDN dependency) -->
-  <script>/**
- * Minified by jsDelivr using Terser v5.37.0.
- * Original file: /npm/qrcode-generator@1.4.4/qrcode.js
- *
- * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
- */
-var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
-//# sourceMappingURL=/sm/26b4b0d0b1e283d6b3ec9857ac597d7a60c76ac17be1ef4c965f03086de426bb.map</script>
+      <div class="dialog-body">
+        <p class="dialog-subtitle" data-i18n="proModalSubtitle">One-time payment. No subscriptions. No expiring QR links. Works 100% locally forever.</p>
 
-  <script>
-    const $ = (id) => document.getElementById(id);
-    const MAX_FREE_PNG = 2;
-    const PNG_COUNT_KEY = "brandqr_png_count_v1";
-    let logoImg = null;
-    let lang = "en";
-    let isPro = Boolean(localStorage.getItem("brandqr_pro_v1"));
-    const getPngCount = () => Number(localStorage.getItem(PNG_COUNT_KEY) || "0");
-    const incPngCount = () => localStorage.setItem(PNG_COUNT_KEY, String(getPngCount() + 1));
+        <ul class="pro-feature-list">
+          <li data-i18n="proFeatTemplates">Business Templates (Wi-Fi, vCard, WhatsApp, Email) + Unlimited Exports</li>
+          <li data-i18n="proFeatLogo">Center Brand Logo with automatic ECC-H &amp; white safe-zone badge</li>
+          <li data-i18n="proFeatStyles">Rounded Dots, Classic Dots &amp; custom Bottom CTA Banner frames</li>
+          <li data-i18n="proFeatVector">Infinite-resolution Vector Print SVG + 1024px &amp; 2048px High-Res Print PNG</li>
+          <li data-i18n="proFeatBulk">Bulk CSV-to-QR Batch Generator + Print Sheet / Save PDF + Batch Downloads</li>
+        </ul>
 
-    const I18N = {
-      en: {
-        pill: "100% Static · Never Expires",
-        lbl_quick: "QUICK PRESET",
-        lbl_content: "QR Content (URL, Text, Wi-Fi, Phone)",
-        lbl_fg: "QR Color", lbl_bg: "Background", lbl_style: "Dot Style", lbl_size: "Export Size",
-        lbl_label: "Bottom Frame Text (Optional)", lbl_logo: "Center Brand Logo (PNG / SVG)", btn_rm: "Remove",
-        bulk_title: "Bulk Batch QR Generator", btn_bulk: "Generate Bulk QR Cards",
-        btn_png: "Download PNG", btn_svg: "Vector SVG",
-        qr_note: "Instant 100% static QR — Free: max 2 PNG downloads · Pro: unlimited PNG, 4K & SVG.",
-        pro_card_t: "★ Upgrade to BrandQR Pro (One-Time License)",
-        pro_card_d: "Unlock unlimited PNG downloads (Free: 2), Vector SVG for print, 4K 2048px PNGs, and unlimited bulk QR batches.",
-        pro_card_btn: "Unlock Pro →",
-        bulk_res: "Generated Bulk QRs (Click any to download PNG)",
-        modal_t: "Unlock BrandQR Pro (One-Time)",
-        modal_sub: "Pay once on Gumroad — no monthly QR subscriptions ever. Unlocks unlimited PNG downloads (Free: max 2), Vector SVG export, 4K 2048px PNGs, and unlimited bulk QR generation.",
-        modal_buy: "Get Lifetime BrandQR Pro on Gumroad →", modal_act: "Activate License", modal_deact: "Deactivate"
-      },
-      tr: {
-        pill: "%100 Kalıcı · Süresi Dolmaz",
-        lbl_quick: "HIZLI ŞABLON",
-        lbl_content: "QR İçeriği (Link, Metin, Wi-Fi, Telefon)",
-        lbl_fg: "QR Rengi", lbl_bg: "Arka Plan", lbl_style: "Nokta Stili", lbl_size: "Çıktı Çözünürlüğü",
-        lbl_label: "Alt Yazı (İsteğe Bağlı)", lbl_logo: "Ortaya Marka Logosu (PNG / SVG)", btn_rm: "Sil",
-        bulk_title: "Toplu QR Kod Üretici", btn_bulk: "Toplu QR Kartları Üret",
-        btn_png: "PNG İndir", btn_svg: "Vektör SVG",
-        qr_note: "%100 statik QR — Ücretsiz: en fazla 2 PNG indirme · Pro: sınırsız PNG, 4K ve SVG.",
-        pro_card_t: "★ BrandQR Pro'ya Geç (Tek Seferlik Lisans)",
-        pro_card_d: "Sınırsız PNG indirme (Ücretsiz: 2 hak), matbaa için Vektör SVG, 4K 2048px PNG ve sınırsız toplu QR açılır.",
-        pro_card_btn: "Pro'yu Aç →",
-        bulk_res: "Üretilen Toplu QR'lar (İndirmek için tıklayın)",
-        modal_t: "BrandQR Pro'yu Aç (Tek Seferlik)",
-        modal_sub: "Gumroad'dan tek seferlik ödeme — aylık QR aboneliği yok. Sınırsız PNG indirme (Ücretsiz: 2), Vektör SVG, 4K 2048px baskı kalitesi ve sınırsız toplu üretimi açar.",
-        modal_buy: "Gumroad'dan Ömür Boyu Pro Al →", modal_act: "Lisansı Etkinleştir", modal_deact: "Kaldır"
-      }
-    };
+        <a id="linkBuyGumroad" class="btn btn-primary btn-full" href="https://alpovic.gumroad.com/l/brandqr" target="_blank" rel="noopener noreferrer" data-i18n="btnBuyGumroad">Get Lifetime License ($12)</a>
 
-    function toast(msg) {
-      const el = $("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove("show"), 2400);
-    }
+        <div class="license-divider"></div>
 
-    function buildQrMatrix(text) {
-      const qr = qrcode(0, "H");
-      qr.addData(text || "https://bestoglubestoglubest.github.io/alpovic-studio/");
-      qr.make();
-      return qr;
-    }
+        <div class="field-group">
+          <label for="inputLicenseKey" class="field-label" data-i18n="lblLicenseKey">Already have a Gumroad license key?</label>
+          <div class="license-input-row">
+            <input id="inputLicenseKey" class="text-input mono-input" type="text" autocomplete="off" data-i18n-placeholder="phLicenseKey" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX">
+            <button id="btnActivateKey" class="btn btn-secondary" type="button" data-i18n="btnActivateKey">Activate License</button>
+          </div>
+          <p id="licenseFeedback" class="license-feedback is-hidden" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
-    function drawQrToCanvas(canvas, text, label, size, fg, bg, style) {
-      const qr = buildQrMatrix(text);
-      const count = qr.getModuleCount();
-      const quiet = 3;
-      const totalModules = count + quiet * 2;
-      const cell = size / totalModules;
-      const hasLabel = Boolean(label && label.trim());
-      const extraH = hasLabel ? Math.round(size * 0.13) : 0;
+  <div id="toastContainer" class="toast-container no-print" aria-live="polite" aria-atomic="true"></div>
 
-      canvas.width = size;
-      canvas.height = size + extraH;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = fg;
-      const isFinder = (r, c) =>
-        (r < 7 && c < 7) || (r < 7 && c >= count - 7) || (r >= count - 7 && c < 7);
-
-      for (let r = 0; r < count; r++) {
-        for (let c = 0; c < count; c++) {
-          if (!qr.isDark(r, c)) continue;
-          const x = (c + quiet) * cell;
-          const y = (r + quiet) * cell;
-          if (style === "rounded" && !isFinder(r, c)) {
-            ctx.beginPath();
-            ctx.roundRect(x + cell * 0.06, y + cell * 0.06, cell * 0.88, cell * 0.88, cell * 0.35);
-            ctx.fill();
-          } else {
-            ctx.fillRect(Math.floor(x), Math.floor(y), Math.ceil(cell), Math.ceil(cell));
-          }
-        }
-      }
-
-      if (logoImg) {
-        const box = Math.round(size * 0.21);
-        const pad = Math.round(box * 0.16);
-        const lx = Math.round((size - box) / 2);
-        const ly = Math.round((size - box) / 2);
-        ctx.fillStyle = bg;
-        ctx.beginPath();
-        ctx.roundRect(lx - pad, ly - pad, box + pad * 2, box + pad * 2, Math.round(box * 0.2));
-        ctx.fill();
-        ctx.drawImage(logoImg, lx, ly, box, box);
-      }
-
-      if (hasLabel) {
-        ctx.fillStyle = fg;
-        ctx.font = `800 ${Math.round(size * 0.062)}px Inter, system-ui, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(label.trim(), size / 2, size + extraH * 0.38);
-      }
-    }
-
-    function generateVectorSvg(text, fg, bg, style) {
-      const qr = buildQrMatrix(text);
-      const count = qr.getModuleCount();
-      const quiet = 3;
-      const total = count + quiet * 2;
-      const cell = 10;
-      const dim = total * cell;
-      let shapes = "";
-      for (let r = 0; r < count; r++) {
-        for (let c = 0; c < count; c++) {
-          if (!qr.isDark(r, c)) continue;
-          const x = (c + quiet) * cell;
-          const y = (r + quiet) * cell;
-          const rx = style === "rounded" ? 3 : 0;
-          shapes += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="${rx}" fill="${fg}"/>`;
-        }
-      }
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" width="1024" height="1024"><rect width="${dim}" height="${dim}" fill="${bg}"/>${shapes}</svg>`;
-    }
-
-    function updateProUi() {
-      $("btnPro").textContent = isPro ? "✓ Pro Active" : (lang === "tr" ? "★ Pro'yu Aç" : "★ Unlock Pro");
-      $("svgProTag").style.display = isPro ? "none" : "inline";
-      $("proBanner").style.display = isPro ? "none" : "flex";
-      $("btnDeactivate").style.display = isPro ? "inline-flex" : "none";
-      const rem = Math.max(0, MAX_FREE_PNG - getPngCount());
-      if (isPro) {
-        $("btnPng").textContent = lang === "tr" ? "PNG İndir" : "Download PNG";
-      } else {
-        $("btnPng").textContent = lang === "tr" ? `PNG İndir (${rem}/${MAX_FREE_PNG} hak)` : `Download PNG (${rem}/${MAX_FREE_PNG} left)`;
-      }
-    }
-
-    function renderMain() {
-      try {
-        const size = Number($("qrSize").value) || 1024;
-        drawQrToCanvas($("qrCanvas"), $("qrText").value.trim(), $("qrLabel").value, Math.min(size, 1024), $("fgColor").value, $("bgColor").value, $("dotStyle").value);
-      } catch (err) {
-        console.error(err);
-      }
-    }
-
-    ["qrText", "fgColor", "bgColor", "qrSize", "qrLabel", "dotStyle"].forEach((id) => $(id).addEventListener("input", renderMain));
-
-    $("quickTypes").addEventListener("click", (e) => {
-      const b = e.target.closest(".type-pill");
-      if (!b) return;
-      document.querySelectorAll(".type-pill").forEach((x) => x.classList.toggle("active", x === b));
-      const p = b.dataset.preset;
-      if (p === "url") { $("qrText").value = "https://bestoglubestoglubest.github.io/alpovic-studio/"; $("qrLabel").value = "Scan Me"; }
-      if (p === "wifi") { $("qrText").value = "WIFI:T:WPA;S:MyCafeWiFi;P:password123;;"; $("qrLabel").value = "Free Wi-Fi"; }
-      if (p === "whatsapp") { $("qrText").value = "https://wa.me/905551234567?text=Hello"; $("qrLabel").value = "WhatsApp Us"; }
-      if (p === "email") { $("qrText").value = "mailto:ortelmehmetalp@gmail.com?subject=Hello"; $("qrLabel").value = "Email Us"; }
-      renderMain();
-    });
-
-    $("logoFile").addEventListener("change", (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const img = new Image();
-      img.onload = () => { logoImg = img; $("btnRemoveLogo").style.display = "inline-flex"; renderMain(); };
-      img.src = URL.createObjectURL(f);
-    });
-    $("btnRemoveLogo").addEventListener("click", () => {
-      logoImg = null;
-      $("logoFile").value = "";
-      $("btnRemoveLogo").style.display = "none";
-      renderMain();
-    });
-
-    $("btnPng").addEventListener("click", () => {
-      const reqSize = Number($("qrSize").value) || 1024;
-      if (reqSize >= 2048 && !isPro) {
-        $("proDialog").showModal();
-        toast(lang === "tr" ? "4K 2048px çıktı Pro özelliğidir." : "4K 2048px export requires BrandQR Pro.");
-        return;
-      }
-      if (!isPro && getPngCount() >= MAX_FREE_PNG) {
-        $("proDialog").showModal();
-        toast(lang === "tr" ? "Ücretsiz 2 PNG indirme hakkınız doldu — Pro ile sınırsız indirin!" : "Free 2 PNG download limit reached — unlock Pro for unlimited!");
-        return;
-      }
-      const out = document.createElement("canvas");
-      drawQrToCanvas(out, $("qrText").value.trim(), $("qrLabel").value, reqSize, $("fgColor").value, $("bgColor").value, $("dotStyle").value);
-      const a = document.createElement("a");
-      a.download = `brandqr-${($("qrLabel").value || "code").replace(/\s+/g, "-").toLowerCase()}-${reqSize}px.png`;
-      a.href = out.toDataURL("image/png");
-      a.click();
-      if (!isPro) {
-        incPngCount();
-        updateProUi();
-      }
-    });
-
-    $("btnSvg").addEventListener("click", () => {
-      if (!isPro) {
-        $("proDialog").showModal();
-        toast(lang === "tr" ? "Vektör SVG çıktısı Pro özelliğidir." : "Vector SVG export requires BrandQR Pro.");
-        return;
-      }
-      const svg = generateVectorSvg($("qrText").value.trim(), $("fgColor").value, $("bgColor").value, $("dotStyle").value);
-      const blob = new Blob([svg], { type: "image/svg+xml" });
-      const a = document.createElement("a");
-      a.download = "brandqr-vector.svg";
-      a.href = URL.createObjectURL(blob);
-      a.click();
-    });
-
-    $("btnBulk").addEventListener("click", () => {
-      const lines = $("bulkInput").value.trim().split(/\r?\n/).filter(Boolean);
-      if (!lines.length) {
-        toast(lang === "tr" ? "Önce her satıra bir link yazın." : "Enter at least one line first.");
-        return;
-      }
-      if (!isPro && lines.length > 3) {
-        $("proDialog").showModal();
-        toast(lang === "tr" ? "Ücretsiz planda en fazla 3 toplu QR — Pro ile sınırsız!" : "Free tier allows 3 bulk QRs — unlock Pro for unlimited!");
-        return;
-      }
-      const grid = $("bulkGrid");
-      grid.innerHTML = "";
-      $("bulkSection").style.display = "grid";
-      lines.forEach((line) => {
-        const parts = line.split(",");
-        const label = parts.length > 1 ? parts[0].trim() : "";
-        const url = parts.length > 1 ? parts.slice(1).join(",").trim() : parts[0].trim();
-        const c = document.createElement("canvas");
-        drawQrToCanvas(c, url, label, 512, $("fgColor").value, $("bgColor").value, $("dotStyle").value);
-        const dataUrl = c.toDataURL("image/png");
-        const item = document.createElement("a");
-        item.className = "bulk-item";
-        item.href = dataUrl;
-        item.download = `qr-${(label || "item").replace(/\s+/g, "-")}.png`;
-        item.innerHTML = `<img src="${dataUrl}" alt="QR" /><small>${(label || url).replace(/</g, "&lt;")}</small>`;
-        grid.appendChild(item);
-      });
-    });
-
-    document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {
-      lang = b.dataset.lang;
-      document.documentElement.lang = lang;
-      document.querySelectorAll("[data-lang]").forEach((x) => x.classList.toggle("active", x === b));
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const k = el.getAttribute("data-i18n");
-        if (I18N[lang][k]) el.textContent = I18N[lang][k];
-      });
-      updateProUi();
-    }));
-
-    $("btnPro").addEventListener("click", () => $("proDialog").showModal());
-    $("btnBannerPro").addEventListener("click", () => $("proDialog").showModal());
-    $("btnClosePro").addEventListener("click", () => $("proDialog").close());
-    $("btnActivate").addEventListener("click", () => {
-      const k = $("licenseInput").value.trim().toUpperCase();
-      if (!/^[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}$/.test(k)) {
-        $("licenseMsg").textContent = "Format: XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX";
-        return;
-      }
-      localStorage.setItem("brandqr_pro_v1", k);
-      isPro = true;
-      updateProUi();
-      $("proDialog").close();
-      toast(lang === "tr" ? "BrandQR Pro etkinleştirildi!" : "BrandQR Pro unlocked!");
-    });
-    $("btnDeactivate").addEventListener("click", () => {
-      localStorage.removeItem("brandqr_pro_v1");
-      isPro = false;
-      updateProUi();
-      $("proDialog").close();
-    });
-
-    updateProUi();
-    renderMain();
-  </script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/gumroad.js"></script>
+  <script defer src="js/qr-engine.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>

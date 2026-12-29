@@ -1,345 +1,327 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light dark" />
-  <title>PauseCut Web — 1-Click Audio Silence Remover &amp; Voice Polisher</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230d9488%22%2F%3E%3Cpath%20d%3D%22M15%2027v10m8.5-17v24M32%2013v38m8.5-27v16M49%2020v24%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
-  <meta name="description" content="Remove dead air and awkward pauses from podcasts, voiceovers, and recordings in 1 click — 100% locally in your browser with instant WAV export." />
-  <style>
-    :root {
-      --bg-light: #f1f5f9; --bg-dark: #090e1a;
-      --surface-light: #ffffff; --surface-dark: #111827;
-      --surface-2-light: #f8fafc; --surface-2-dark: #1e293b;
-      --text-light: #0f172a; --text-dark: #f1f5f9;
-      --muted-light: #475569; --muted-dark: #94a3b8;
-      --border-light: #dbe3ee; --border-dark: #263244;
-      --brand: #0d9488;
-      --bg: var(--bg-light); --surface: var(--surface-light); --surface-2: var(--surface-2-light);
-      --text: var(--text-light); --muted: var(--muted-light); --border: var(--border-light);
-      color-scheme: light dark; accent-color: var(--brand);
-      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root { --bg: var(--bg-dark); --surface: var(--surface-dark); --surface-2: var(--surface-2-dark); --text: var(--text-dark); --muted: var(--muted-dark); --border: var(--border-dark); }
-    }
-    @supports (color: light-dark(white, black)) {
-      :root {
-        --bg: light-dark(var(--bg-light), var(--bg-dark));
-        --surface: light-dark(var(--surface-light), var(--surface-dark));
-        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
-        --text: light-dark(var(--text-light), var(--text-dark));
-        --muted: light-dark(var(--muted-light), var(--muted-dark));
-        --border: light-dark(var(--border-light), var(--border-dark));
-      }
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); min-block-size: 100dvb; }
-    a { color: inherit; text-decoration: none; }
-    .topbar {
-      position: sticky; inset-block-start: 0; z-index: 20;
-      background: var(--surface); border-block-end: 1px solid var(--border);
-      padding: 0.75rem 1.25rem; display: flex; flex-wrap: wrap; align-items: safe center; justify-content: space-between; gap: 0.75rem;
-    }
-    .brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; }
-    .mark { inline-size: 34px; block-size: 34px; border-radius: 9px; background: linear-gradient(135deg, #0d9488, #0369a1); color: #fff; display: grid; place-items: center; font-weight: 900; }
-    .pill { font-size: 0.74rem; font-weight: 700; padding: 0.22rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, #10b981 15%, transparent); color: light-dark(#047857, #34d399); }
-    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; font-size: 0.84rem; padding: 0.52rem 0.9rem; border-radius: 9px; cursor: pointer; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-    .btn-pro { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: transparent; color: #fff; }
-
-    .container { max-inline-size: 1100px; margin-inline: auto; padding: 1.25rem; display: grid; gap: 1.25rem; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; display: grid; gap: 1rem; }
-    .dropzone { border: 2px dashed var(--border); border-radius: 14px; padding: 2rem; text-align: center; background: var(--surface-2); cursor: pointer; display: grid; gap: 0.4rem; place-items: center; }
-    .dropzone:hover { border-color: var(--brand); }
-    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
-    label.field { display: grid; gap: 0.3rem; font-size: 0.82rem; font-weight: 700; color: var(--muted); }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.85rem; }
-    .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem; }
-    .kpi small { font-size: 0.74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; display: block; }
-    .kpi strong { font-size: 1.4rem; display: block; margin-block-start: 0.2rem; }
-    canvas#wave { inline-size: 100%; block-size: 170px; border-radius: 12px; background: #0f172a; display: block; }
-    dialog { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); padding: 1.4rem; inline-size: min(440px, 100% - 2rem); }
-    dialog::backdrop { background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(4px); }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>PauseCut — 1-Click Silence Remover &amp; Studio Voice Polisher</title>
+  <meta name="description" content="Remove dead air and awkward silences from podcasts, YouTube videos, and voiceovers in 1 click, polish voice clarity with studio EQ &amp; loudness normalization, and export clean WAV or EDL 100% locally.">
+  <link rel="icon" type="image/png" href="icons/icon-48.png">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="js/config.js"></script>
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/gumroad.js"></script>
+  <script defer src="js/audio-engine.js"></script>
+  <script defer src="js/app.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="mark">PC</div>
-      <span>PauseCut Web</span>
-      <span class="pill">100% Local Web Audio · Zero Uploads</span>
-    </div>
-    <div class="actions">
-      <a class="btn" href="../">← Alpovic Studios</a>
-      <button type="button" class="btn btn-pro" id="btnPro">★ Pro</button>
-    </div>
-  </header>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-icon" src="icons/icon-48.png" alt="PauseCut" width="38" height="38">
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-name">PauseCut</h1>
+            <button id="planBadgeBtn" type="button" class="plan-badge is-free">FREE</button>
+          </div>
+          <p id="subtitleText" class="brand-sub" data-i18n="subtitle">1-Click Silence Remover &amp; Studio Voice Polisher (100% Local)</p>
+        </div>
+      </div>
 
-  <main class="container">
-    <section class="card">
-      <label class="dropzone" for="audioFile">
-        <strong style="font-size:1.05rem;">Upload Audio File (MP3, WAV, M4A, OGG, WebM)</strong>
-        <small style="color:var(--muted);">Processed 100% locally in your browser. Files never leave your computer.</small>
-        <input type="file" id="audioFile" accept="audio/*,video/webm,video/mp4" style="display:none;" />
-      </label>
+      <div class="topbar-actions">
+        <button id="quickLangBtn" type="button" class="ghost-btn" aria-label="Toggle language">EN</button>
+        <button id="openSettingsBtn" type="button" class="ghost-btn" aria-label="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span data-i18n="settings">Settings</span>
+        </button>
+      </div>
+    </header>
 
-      <div class="controls">
-        <label class="field">
-          <span>Silence Threshold: <b id="valThresh">-36</b> dB</span>
-          <input type="range" id="thresh" min="-55" max="-15" value="-36" />
-        </label>
-        <label class="field">
-          <span>Min Pause to Cut: <b id="valMinGap">0.45</b> s</span>
-          <input type="range" id="minGap" min="0.15" max="1.5" step="0.05" value="0.45" />
-        </label>
-        <label class="field">
-          <span>Padding Kept Around Speech: <b id="valPad">0.08</b> s</span>
-          <input type="range" id="keepPad" min="0.02" max="0.25" step="0.01" value="0.08" />
-        </label>
-        <label class="field" style="align-content:center;">
-          <span style="display:flex; align-items:center; gap:0.5rem; color:var(--text);">
-            <input type="checkbox" id="voicePolish" checked style="inline-size:auto;" />
-            Normalize &amp; Voice Polish
-          </span>
-          <small style="color:var(--muted); font-weight:500;">Boosts quiet speech cleanly to studio level</small>
-        </label>
+    <!-- Upload + 1-Click Demo Bar -->
+    <section class="upload-bar">
+      <div id="audioDropzone" class="audio-dropzone" tabindex="0" role="button">
+        <input id="audioFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.flac" multiple hidden>
+        <div class="drop-badge" aria-hidden="true">WAV / MP3</div>
+        <div class="drop-copy">
+          <strong id="dropTitleEl" data-i18n="dropTitle">Drop audio file here (MP3, WAV, M4A, OGG, WebM) or click to browse</strong>
+          <span id="dropSubEl" data-i18n="dropSub">100% local in your browser — your recordings never leave your device.</span>
+        </div>
+      </div>
+
+      <button id="loadDemoBtn" type="button" class="secondary-btn demo-cta-btn" data-i18n="demoBtn">Load 18s Demo Speech</button>
+    </section>
+
+    <!-- Batch Queue Bar (Pro Multi-file) -->
+    <section id="batchQueueCard" class="card batch-card" hidden>
+      <div class="batch-head">
+        <div class="batch-title-wrap">
+          <h2 class="card-title" data-i18n="batchQueueTitle">Batch Queue</h2>
+          <span id="batchCountBadge" class="mono-pill">0</span>
+        </div>
+        <div class="batch-actions">
+          <button id="batchClearBtn" type="button" class="ghost-btn btn-sm" data-i18n="batchClearBtn">Clear Queue</button>
+          <button id="batchProcessBtn" type="button" class="primary-btn btn-sm" data-i18n="batchProcessBtn">Export All in Queue</button>
+        </div>
+      </div>
+      <div id="batchFileList" class="batch-list"></div>
+    </section>
+
+    <!-- Main Interactive Waveform Studio Card -->
+    <section class="card waveform-card">
+      <div class="waveform-head">
+        <div>
+          <div class="wf-title-row">
+            <h2 class="card-title" data-i18n="waveformTitle">Interactive Waveform &amp; Cut Map</h2>
+            <span id="activeFileBadge" class="mono-pill">No audio loaded</span>
+            <span id="loudnessBadge" class="mono-pill" hidden>RMS -0.0 dB</span>
+          </div>
+          <p class="card-sub" data-i18n="waveformHint">Red regions will be cleanly removed with smooth crossfades. Click any red cut to keep/restore it.</p>
+        </div>
+        <div class="wf-legend">
+          <span class="legend-item"><span class="legend-dot is-speech"></span><span data-i18n="legendSpeech">Kept Speech</span></span>
+          <span class="legend-item"><span class="legend-dot is-cut"></span><span data-i18n="legendCut">Silence Cut</span></span>
+          <span class="legend-item"><span class="legend-dot is-restored"></span><span data-i18n="legendRestored">Restored</span></span>
+        </div>
+      </div>
+
+      <div class="canvas-stage">
+        <canvas id="waveformCanvas" width="1080" height="220"></canvas>
+      </div>
+
+      <div class="transport-bar">
+        <div class="transport-btns">
+          <button id="playOrigBtn" type="button" class="secondary-btn" disabled data-i18n="playOrigBtn">Play Original</button>
+          <button id="playProcBtn" type="button" class="secondary-btn" disabled data-i18n="playProcBtn">Play Cut &amp; Polished</button>
+          <button id="playPauseBtn" type="button" class="primary-btn" disabled data-i18n="startBtn">Start</button>
+          <button id="stopBtn" type="button" class="ghost-btn" disabled data-i18n="stopBtn">Stop</button>
+        </div>
+        <div class="transport-meta">
+          <span id="playModePill" class="mono-pill">IDLE</span>
+          <span id="timecodeText" class="timecode-text">00:00.0 / 00:00.0</span>
+        </div>
       </div>
     </section>
 
-    <section class="card" id="resultCard" style="display:none;">
-      <div class="kpis">
-        <div class="kpi"><small>Original Length</small><strong id="statOrig">0.0s</strong></div>
-        <div class="kpi"><small>Trimmed Length</small><strong id="statNew" style="color:var(--brand);">0.0s</strong></div>
-        <div class="kpi"><small>Dead Air Cut</small><strong id="statSaved" style="color:#f59e0b;">0%</strong></div>
-        <div class="kpi"><small>Kept Speech Clips</small><strong id="statClips">0</strong></div>
+    <!-- Symmetrical 4-KPI Summary Row -->
+    <section class="kpi-grid-4">
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="statOrig">Original Length</span>
+        <strong id="statOrigVal" class="kpi-value">00:00.0</strong>
       </div>
-
-      <canvas id="wave" width="1040" height="170"></canvas>
-      <small style="color:var(--muted);">Green = kept speech · Red = silences removed automatically.</small>
-
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75rem;">
-        <button type="button" class="btn btn-primary" id="btnProcess">Process &amp; Export Clean WAV</button>
-        <audio id="audioPreview" controls style="flex:1; min-inline-size:240px;"></audio>
+      <div class="kpi-card is-accent">
+        <span class="kpi-label" data-i18n="statFinal">After Silence Cut</span>
+        <strong id="statFinalVal" class="kpi-value is-pos">00:00.0</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="statSaved">Time Saved</span>
+        <strong id="statSavedVal" class="kpi-value">0.0s (0%)</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="statCuts">Pauses Removed</span>
+        <strong id="statCutsVal" class="kpi-value">0</strong>
       </div>
     </section>
-  </main>
 
-  <dialog id="proDialog">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-block-end:0.75rem;">
-      <h3 style="margin:0;">Unlock PauseCut Pro</h3>
-      <button type="button" class="btn" id="btnClosePro">✕</button>
-    </div>
-    <p style="margin:0 0 0.85rem; color:var(--muted); font-size:0.88rem;">One-time Gumroad license — unlimited audio length exports (Free: up to 3 minutes) &amp; studio voice polish.</p>
-    <div style="display:grid; gap:0.65rem;">
-      <a class="btn btn-pro" href="https://alpovic.gumroad.com/l/pausecut" target="_blank" rel="noopener">Get PauseCut Pro on Gumroad →</a>
-      <input id="licenseInput" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" />
-      <button type="button" class="btn btn-primary" id="btnActivate">Activate License</button>
-      <small id="licenseMsg" style="color:var(--muted);"></small>
+    <!-- Symmetrical 2-Column Studio Controls -->
+    <main class="controls-grid">
+      <!-- Left Card: Silence Detection & Splicing (Free) -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title" data-i18n="silenceTitle">Silence Detection &amp; Splicing</h2>
+          <button id="resetSlidersBtn" type="button" class="ghost-btn btn-sm" data-i18n="resetSlidersBtn">Reset</button>
+        </div>
+
+        <div class="control-stack">
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="thresholdRange" class="field-label" data-i18n="thresholdLabel">Silence Threshold</label>
+              <span id="thresholdVal" class="mono-pill">-32 dB</span>
+            </div>
+            <input id="thresholdRange" type="range" class="range-ctrl" min="-50" max="-15" step="1" value="-32">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="minSilenceRange" class="field-label" data-i18n="minSilenceLabel">Minimum Pause Length</label>
+              <span id="minSilenceVal" class="mono-pill">400 ms</span>
+            </div>
+            <input id="minSilenceRange" type="range" class="range-ctrl" min="150" max="1500" step="25" value="400">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="paddingRange" class="field-label" data-i18n="paddingLabel">Keep Breath Padding</label>
+              <span id="paddingVal" class="mono-pill">80 ms</span>
+            </div>
+            <input id="paddingRange" type="range" class="range-ctrl" min="0" max="250" step="10" value="80">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="crossfadeRange" class="field-label" data-i18n="crossfadeLabel">Splice Crossfade (Anti-Click)</label>
+              <span id="crossfadeVal" class="mono-pill">10 ms</span>
+            </div>
+            <input id="crossfadeRange" type="range" class="range-ctrl" min="2" max="25" step="1" value="10">
+          </div>
+
+          <button id="autoTuneBtn" type="button" class="secondary-btn full-btn" disabled data-i18n="autoTuneBtn">Auto-Detect Room Floor</button>
+        </div>
+      </section>
+
+      <!-- Right Card: Studio Voice Mastering (Pro) + Export Studio Output -->
+      <section class="card right-studio-card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <span data-i18n="masterTitle">Studio Voice Mastering</span>
+            <span class="mini-pro-pill pro-only-tag">PRO</span>
+          </h2>
+        </div>
+
+        <div class="pro-gate-container" id="masterGateWrap">
+          <div class="control-stack">
+            <div class="slider-group">
+              <span class="field-label" data-i18n="presetLabel">Voice Preset</span>
+              <div class="seg-three" role="radiogroup">
+                <button id="presetPodcastBtn" type="button" class="seg-btn is-active" data-preset="podcast" data-i18n="presetPodcast">Podcast Warm</button>
+                <button id="presetYoutubeBtn" type="button" class="seg-btn" data-preset="youtube" data-i18n="presetYoutube">YouTube Crisp</button>
+                <button id="presetVoiceoverBtn" type="button" class="seg-btn" data-preset="voiceover" data-i18n="presetVoiceover">Voiceover Clean</button>
+              </div>
+            </div>
+
+            <div class="toggle-stack">
+              <label class="check-row" for="toggleEqCheck">
+                <input id="toggleEqCheck" type="checkbox" checked>
+                <span data-i18n="toggleEq">80 Hz Rumble Filter + Clarity EQ</span>
+              </label>
+              <label class="check-row" for="toggleCompCheck">
+                <input id="toggleCompCheck" type="checkbox" checked>
+                <span data-i18n="toggleComp">Broadcast Dynamics Compressor</span>
+              </label>
+              <label class="check-row" for="toggleNormCheck">
+                <input id="toggleNormCheck" type="checkbox" checked>
+                <span data-i18n="toggleNorm">Loudness Normalize (-14 LUFS / -1 dB)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="pro-overlay" id="masterOverlay">
+            <button type="button" class="primary-btn open-pro-trigger" data-i18n="proModalTitle">Unlock PauseCut Pro</button>
+          </div>
+        </div>
+
+        <div class="export-divider"></div>
+
+        <div class="export-section">
+          <div class="card-head export-head">
+            <h3 class="card-title" data-i18n="exportTitle">Export Studio Output</h3>
+          </div>
+          <button id="exportWavBtn" type="button" class="primary-btn full-btn" disabled>
+            <span id="exportWavLabel" data-i18n="exportWavBtn">Export Clean WAV</span>
+            <span id="freeExportQuotaBadge" class="quota-pill pro-only-tag">(2/2 Free)</span>
+          </button>
+          <div class="export-two-col">
+            <button id="exportEdlBtn" type="button" class="secondary-btn" disabled>
+              <span data-i18n="exportEdlBtn">Export EDL (Premiere / Resolve)</span>
+              <span class="mini-pro-pill pro-only-tag">PRO</span>
+            </button>
+            <button id="exportLabelsBtn" type="button" class="secondary-btn" disabled>
+              <span data-i18n="exportLabelsBtn">Export Markers (.txt)</span>
+              <span class="mini-pro-pill pro-only-tag">PRO</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>PauseCut v1.0.1 — 100% Local Zero-Server Audio Studio</span>
+      <a href="docs/privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+    </footer>
+  </div>
+
+  <!-- Settings Dialog -->
+  <dialog id="settingsDialog" class="modal-dialog" closedby="any">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <h2 data-i18n="settingsTitle">Settings &amp; Pro License</h2>
+        <button id="closeSettingsBtn" type="button" class="icon-close-btn" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-section">
+        <span class="field-label" data-i18n="langLabel">Language</span>
+        <div class="seg-two">
+          <button id="langEnBtn" type="button" class="seg-btn" data-lang="en">English</button>
+          <button id="langTrBtn" type="button" class="seg-btn" data-lang="tr">Türkçe</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <span class="field-label" data-i18n="themeLabel">Theme</span>
+        <div class="seg-three">
+          <button id="themeDarkBtn" type="button" class="seg-btn" data-theme="dark" data-i18n="themeDark">Dark</button>
+          <button id="themeLightBtn" type="button" class="seg-btn" data-theme="light" data-i18n="themeLight">Light</button>
+          <button id="themeSystemBtn" type="button" class="seg-btn" data-theme="system" data-i18n="themeSystem">System</button>
+        </div>
+      </div>
+
+      <div class="modal-section license-box">
+        <div class="license-head-row">
+          <strong data-i18n="licenseHeading">PauseCut Pro License</strong>
+          <span id="settingsPlanPill" class="plan-badge is-free">FREE</span>
+        </div>
+        <p id="settingsLicenseDesc" class="modal-desc"></p>
+
+        <div id="settingsLicenseForm" class="license-input-row">
+          <input id="settingsLicenseInput" type="text" class="input-ctrl" autocomplete="off" spellcheck="false">
+          <button id="settingsActivateBtn" type="button" class="primary-btn" data-i18n="activateBtn">Activate</button>
+        </div>
+
+        <div id="settingsActiveRow" class="license-active-row" hidden>
+          <code id="settingsMaskedKey" class="masked-key"></code>
+          <button id="deactivateBtn" type="button" class="danger-btn btn-sm" data-i18n="deactivateBtn">Deactivate</button>
+        </div>
+
+        <a id="settingsCheckoutLink" class="secondary-btn full-btn" target="_blank" rel="noopener noreferrer" data-i18n="getProBtn">Get Lifetime Pro on Gumroad</a>
+      </div>
     </div>
   </dialog>
 
-  <script>
-    const $ = (id) => document.getElementById(id);
-    let audioBuffer = null;
-    let segments = [];
-    let isPro = Boolean(localStorage.getItem("pausecut_pro_v1"));
+  <!-- Pro Upgrade Dialog (with Inline Gumroad License Key Input) -->
+  <dialog id="proDialog" class="modal-dialog" closedby="any">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <div>
+          <h2 data-i18n="proModalTitle">Unlock PauseCut Pro</h2>
+          <p class="modal-sub" data-i18n="proModalSub">One-time $14 payment via Gumroad — zero subscriptions, 100% offline audio studio.</p>
+        </div>
+        <button id="closeProBtn" type="button" class="icon-close-btn" aria-label="Close">&times;</button>
+      </div>
 
-    function analyze() {
-      if (!audioBuffer) return;
-      const sr = audioBuffer.sampleRate;
-      const data = audioBuffer.getChannelData(0);
-      const db = Number($("thresh").value);
-      const ampThresh = Math.pow(10, db / 20);
-      const minGapSamples = Math.round(Number($("minGap").value) * sr);
-      const padSamples = Math.round(Number($("keepPad").value) * sr);
-      const win = Math.max(128, Math.round(sr * 0.02));
+      <ul class="perk-list">
+        <li data-i18n="proPerk1">Unlimited Audio Length</li>
+        <li data-i18n="proPerk2">Studio Voice Mastering</li>
+        <li data-i18n="proPerk3">Batch Multi-File Queue</li>
+        <li data-i18n="proPerk4">Premiere / DaVinci Resolve EDL &amp; Audacity Marker Exports</li>
+      </ul>
 
-      const speechFlags = [];
-      for (let i = 0; i < data.length; i += win) {
-        let sum = 0;
-        const end = Math.min(data.length, i + win);
-        for (let j = i; j < end; j++) sum += data[j] * data[j];
-        const rms = Math.sqrt(sum / (end - i));
-        speechFlags.push(rms >= ampThresh);
-      }
+      <a id="proCheckoutLink" class="primary-btn full-btn" target="_blank" rel="noopener noreferrer" data-i18n="getProBtn">Get Lifetime Pro on Gumroad</a>
 
-      // Build raw speech segments and merge short silences
-      const raw = [];
-      let inSpeech = false, start = 0;
-      speechFlags.forEach((isS, idx) => {
-        if (isS && !inSpeech) { inSpeech = true; start = idx * win; }
-        else if (!isS && inSpeech) { inSpeech = false; raw.push([start, idx * win]); }
-      });
-      if (inSpeech) raw.push([start, data.length]);
+      <div class="inline-license-box">
+        <label for="proLicenseInput" class="field-label" data-i18n="alreadyHaveKey">Already have a license key?</label>
+        <div class="license-input-row">
+          <input id="proLicenseInput" type="text" class="input-ctrl" autocomplete="off" spellcheck="false">
+          <button id="proActivateBtn" type="button" class="secondary-btn" data-i18n="activateBtn">Activate</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
-      segments = [];
-      for (const [s, e] of raw) {
-        const ps = Math.max(0, s - padSamples);
-        const pe = Math.min(data.length, e + padSamples);
-        if (segments.length && ps - segments[segments.length - 1][1] < minGapSamples) {
-          segments[segments.length - 1][1] = pe;
-        } else {
-          segments.push([ps, pe]);
-        }
-      }
-
-      const origSec = audioBuffer.duration;
-      const keptSamples = segments.reduce((acc, [s, e]) => acc + (e - s), 0);
-      const newSec = keptSamples / sr;
-      const pct = origSec > 0 ? Math.max(0, (1 - newSec / origSec) * 100) : 0;
-
-      $("resultCard").style.display = "grid";
-      $("statOrig").textContent = `${origSec.toFixed(1)}s`;
-      $("statNew").textContent = `${newSec.toFixed(1)}s`;
-      $("statSaved").textContent = `${pct.toFixed(0)}%`;
-      $("statClips").textContent = String(segments.length);
-
-      drawWave(data);
-    }
-
-    function drawWave(data) {
-      const c = $("wave");
-      const ctx = c.getContext("2d");
-      const w = c.width, h = c.height;
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(0, 0, w, h);
-
-      // Highlight kept vs cut regions
-      ctx.fillStyle = "rgba(239, 68, 68, 0.22)";
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(16, 185, 129, 0.22)";
-      segments.forEach(([s, e]) => {
-        const x1 = (s / data.length) * w;
-        const x2 = (e / data.length) * w;
-        ctx.fillRect(x1, 0, Math.max(1, x2 - x1), h);
-      });
-
-      const step = Math.ceil(data.length / w);
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      for (let x = 0; x < w; x++) {
-        let min = 1, max = -1;
-        const base = x * step;
-        for (let j = 0; j < step && base + j < data.length; j += Math.max(1, Math.floor(step / 12))) {
-          const v = data[base + j];
-          if (v < min) min = v;
-          if (v > max) max = v;
-        }
-        ctx.moveTo(x, (1 + min) * h / 2);
-        ctx.lineTo(x, (1 + max) * h / 2);
-      }
-      ctx.stroke();
-    }
-
-    function encodeWav(channels, sr) {
-      const numCh = channels.length;
-      const len = channels[0].length;
-      const buf = new ArrayBuffer(44 + len * numCh * 2);
-      const view = new DataView(buf);
-      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
-      writeStr(0, "RIFF");
-      view.setUint32(4, 36 + len * numCh * 2, true);
-      writeStr(8, "WAVE");
-      writeStr(12, "fmt ");
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, numCh, true);
-      view.setUint32(24, sr, true);
-      view.setUint32(28, sr * numCh * 2, true);
-      view.setUint16(32, numCh * 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, "data");
-      view.setUint32(40, len * numCh * 2, true);
-
-      let offset = 44;
-      for (let i = 0; i < len; i++) {
-        for (let ch = 0; ch < numCh; ch++) {
-          let s = Math.max(-1, Math.min(1, channels[ch][i]));
-          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-          offset += 2;
-        }
-      }
-      return new Blob([buf], { type: "audio/wav" });
-    }
-
-    $("audioFile").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const actx = new (window.AudioContext || window.webkitAudioContext)();
-      const arr = await file.arrayBuffer();
-      audioBuffer = await actx.decodeAudioData(arr);
-      analyze();
-    });
-
-    ["thresh", "minGap", "keepPad"].forEach((id) => {
-      $(id).addEventListener("input", () => {
-        $("valThresh").textContent = $("thresh").value;
-        $("valMinGap").textContent = $("minGap").value;
-        $("valPad").textContent = $("keepPad").value;
-        analyze();
-      });
-    });
-
-    $("btnProcess").addEventListener("click", () => {
-      if (!audioBuffer || !segments.length) return;
-      if (!isPro && audioBuffer.duration > 180) {
-        $("proDialog").showModal();
-        return;
-      }
-      const numCh = audioBuffer.numberOfChannels;
-      const totalLen = segments.reduce((acc, [s, e]) => acc + (e - s), 0);
-      const outChannels = Array.from({ length: numCh }, () => new Float32Array(totalLen));
-      const fade = Math.min(200, Math.round(audioBuffer.sampleRate * 0.005));
-
-      for (let ch = 0; ch < numCh; ch++) {
-        const src = audioBuffer.getChannelData(ch);
-        const dst = outChannels[ch];
-        let pos = 0;
-        for (const [s, e] of segments) {
-          const segLen = e - s;
-          for (let i = 0; i < segLen; i++) {
-            let v = src[s + i];
-            if (i < fade) v *= i / fade;
-            else if (i > segLen - fade) v *= (segLen - i) / fade;
-            dst[pos++] = v;
-          }
-        }
-        if ($("voicePolish").checked) {
-          let peak = 0.0001;
-          for (let i = 0; i < dst.length; i++) peak = Math.max(peak, Math.abs(dst[i]));
-          const gain = Math.min(3.5, 0.92 / peak);
-          for (let i = 0; i < dst.length; i++) dst[i] = Math.tanh(dst[i] * gain * 1.05);
-        }
-      }
-
-      const wav = encodeWav(outChannels, audioBuffer.sampleRate);
-      const url = URL.createObjectURL(wav);
-      $("audioPreview").src = url;
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "pausecut-polished.wav";
-      a.click();
-    });
-
-    $("btnPro").addEventListener("click", () => $("proDialog").showModal());
-    $("btnClosePro").addEventListener("click", () => $("proDialog").close());
-    $("btnActivate").addEventListener("click", () => {
-      const k = $("licenseInput").value.trim().toUpperCase();
-      if (!/^[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}$/.test(k)) {
-        $("licenseMsg").textContent = "Format: XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX";
-        return;
-      }
-      localStorage.setItem("pausecut_pro_v1", k);
-      isPro = true;
-      $("btnPro").textContent = "✓ Pro Active";
-      $("proDialog").close();
-    });
-    if (isPro) $("btnPro").textContent = "✓ Pro Active";
-  </script>
+  <!-- Toast -->
+  <div id="toastBar" class="toast-bar" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

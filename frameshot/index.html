@@ -1,360 +1,306 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <title>FrameShot Web — Screenshot Mockup &amp; Blur Studio</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%237c3aed%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%2215%22%20width%3D%2238%22%20height%3D%2234%22%20rx%3D%227%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%224.5%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2224%22%20r%3D%222.8%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2224%22%20r%3D%222.8%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M19%2042l9-9%207%207%206-6%206%208H19z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E" />
-  <meta name="description" content="Turn plain screenshots into studio mockups with gradients, macOS frames, and 1-click sensitive data blur — 100% locally in your browser." />
-  <style>
-    :root {
-      --bg-light: #f1f5f9; --bg-dark: #090e1a;
-      --surface-light: #ffffff; --surface-dark: #111827;
-      --surface-2-light: #f8fafc; --surface-2-dark: #1e293b;
-      --text-light: #0f172a; --text-dark: #f1f5f9;
-      --muted-light: #475569; --muted-dark: #94a3b8;
-      --border-light: #dbe3ee; --border-dark: #263244;
-      --brand: #7c3aed;
-      --bg: var(--bg-light); --surface: var(--surface-light); --surface-2: var(--surface-2-light);
-      --text: var(--text-light); --muted: var(--muted-light); --border: var(--border-light);
-      color-scheme: light dark; accent-color: var(--brand);
-      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root { --bg: var(--bg-dark); --surface: var(--surface-dark); --surface-2: var(--surface-2-dark); --text: var(--text-dark); --muted: var(--muted-dark); --border: var(--border-dark); }
-    }
-    @supports (color: light-dark(white, black)) {
-      :root {
-        --bg: light-dark(var(--bg-light), var(--bg-dark));
-        --surface: light-dark(var(--surface-light), var(--surface-dark));
-        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
-        --text: light-dark(var(--text-light), var(--text-dark));
-        --muted: light-dark(var(--muted-light), var(--muted-dark));
-        --border: light-dark(var(--border-light), var(--border-dark));
-      }
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); min-block-size: 100dvb; }
-    a { color: inherit; text-decoration: none; }
-    .topbar {
-      position: sticky; inset-block-start: 0; z-index: 20;
-      background: var(--surface); border-block-end: 1px solid var(--border);
-      padding: 0.75rem 1.25rem; display: flex; flex-wrap: wrap; align-items: safe center; justify-content: space-between; gap: 0.75rem;
-    }
-    .brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; }
-    .mark { inline-size: 34px; block-size: 34px; border-radius: 9px; background: linear-gradient(135deg, #7c3aed, #be185d); color: #fff; display: grid; place-items: center; font-weight: 900; }
-    .pill { font-size: 0.74rem; font-weight: 700; padding: 0.22rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, #10b981 15%, transparent); color: light-dark(#047857, #34d399); }
-    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; font-size: 0.84rem; padding: 0.5rem 0.9rem; border-radius: 9px; cursor: pointer; }
-    .btn:hover { border-color: var(--brand); }
-    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-    .btn-pro { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: transparent; color: #fff; }
-
-    .layout { max-inline-size: 1360px; margin-inline: auto; padding: 1.25rem; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
-    @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.15rem; display: grid; gap: 0.95rem; }
-    label.field { display: grid; gap: 0.3rem; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
-    input[type="range"], input[type="text"], select { inline-size: 100%; }
-    input[type="text"], select { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 0.6rem; }
-
-    .grads { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; }
-    .grad-btn { aspect-ratio: 1; border-radius: 10px; border: 2px solid transparent; cursor: pointer; }
-    .grad-btn.active { border-color: var(--text); transform: scale(1.06); }
-
-    .stage-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; display: grid; place-items: center; gap: 0.9rem; min-block-size: 540px; }
-    canvas#stage { max-inline-size: 100%; block-size: auto; border-radius: 12px; cursor: crosshair; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.16); }
-    .hint { font-size: 0.82rem; color: var(--muted); text-align: center; }
-    dialog { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); padding: 1.4rem; inline-size: min(440px, 100% - 2rem); }
-    dialog::backdrop { background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(4px); }
-  </style>
+  <script src="js/theme-init.js"></script>
+  <title>FrameShot — Screenshot Mockup, Blur &amp; Annotation Studio</title>
+  <meta name="description" content="Turn raw screenshots into studio mockups with instant blur/pixelate redaction, arrows, step badges, and Retina PNG export — 100% locally in your browser." />
+  <link rel="icon" type="image/png" href="icons/icon-48.png" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="mark">FS</div>
-      <span>FrameShot Web</span>
-      <span class="pill">Paste (Ctrl+V) or Drop Image</span>
-    </div>
-    <div class="actions">
-      <a class="btn" href="../">← Alpovic Studios</a>
-      <button type="button" class="btn" id="btnCopy">Copy PNG</button>
-      <button type="button" class="btn btn-primary" id="btnDownload">Download PNG</button>
-      <button type="button" class="btn btn-pro" id="btnPro">★ Pro</button>
-    </div>
-  </header>
-
-  <main class="layout">
-    <aside class="card">
-      <label class="btn btn-primary" for="imgInput" style="text-align:center;">
-        Upload Screenshot (or press Ctrl+V)
-        <input type="file" id="imgInput" accept="image/*" style="display:none;" />
-      </label>
-
-      <div>
-        <small style="font-weight:800; color:var(--muted); display:block; margin-block-end:0.45rem;">BACKGROUND GRADIENT</small>
-        <div class="grads" id="grads">
-          <button type="button" class="grad-btn active" data-g="#4f46e5,#ec4899" style="background:linear-gradient(135deg,#4f46e5,#ec4899)"></button>
-          <button type="button" class="grad-btn" data-g="#0ea5e9,#2563eb" style="background:linear-gradient(135deg,#0ea5e9,#2563eb)"></button>
-          <button type="button" class="grad-btn" data-g="#10b981,#0f766e" style="background:linear-gradient(135deg,#10b981,#0f766e)"></button>
-          <button type="button" class="grad-btn" data-g="#f59e0b,#ef4444" style="background:linear-gradient(135deg,#f59e0b,#ef4444)"></button>
-          <button type="button" class="grad-btn" data-g="#1e293b,#0f172a" style="background:linear-gradient(135deg,#1e293b,#0f172a)"></button>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="icons/icon-48.png" alt="" class="brand__logo" width="28" height="28" />
+        <div class="brand__titles">
+          <div class="brand__row">
+            <span class="brand__name">FrameShot</span>
+            <button type="button" id="planBadgeBtn" class="badge badge--free">FREE</button>
+          </div>
+          <span id="subtitleText" class="brand__sub">Screenshot Mockup, Blur &amp; Annotation Studio</span>
         </div>
       </div>
 
-      <label class="field">
-        <span>Padding: <b id="valPad">64</b>px</span>
-        <input type="range" id="padRange" min="16" max="140" value="64" />
-      </label>
-      <label class="field">
-        <span>Corner Radius: <b id="valRad">18</b>px</span>
-        <input type="range" id="radRange" min="0" max="36" value="18" />
-      </label>
-      <label class="field">
-        <span>Window Bar Style</span>
-        <select id="frameStyle">
-          <option value="mac-dark">macOS Dark Window</option>
-          <option value="mac-light">macOS Light Window</option>
-          <option value="none">Clean Floating (No Bar)</option>
+      <div class="topbar__actions">
+        <button type="button" id="captureBtn" class="btn btn--primary btn--sm">📷 <span id="captureBtnText">Capture Screen</span></button>
+        <button type="button" id="pasteBtn" class="btn btn--secondary btn--sm">📋 <span id="pasteBtnText">Paste (Ctrl+V)</span></button>
+        <button type="button" id="uploadBtn" class="btn btn--secondary btn--sm">📂 <span id="uploadBtnText">Open Image</span></button>
+        <button type="button" id="sampleBtn" class="btn btn--ghost btn--sm">✨ <span id="sampleBtnText">Sample</span></button>
+        <input type="file" id="fileInput" accept="image/*" class="hidden" />
+        <button type="button" id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Studio -->
+    <div class="workspace">
+      <!-- Left Tools Sidebar -->
+      <aside class="panel panel--left">
+        <h2 id="toolsHeading" class="panel__title">Privacy &amp; Annotate</h2>
+
+        <div class="tool-list" id="toolList">
+          <button type="button" class="tool-btn is-active" data-tool="select">
+            <span class="tool-btn__icon">↖</span>
+            <span id="lblToolSelect">Select / Resize</span>
+          </button>
+          <button type="button" class="tool-btn" data-tool="eraser">
+            <span class="tool-btn__icon">⌫</span>
+            <span id="lblToolEraser">Eraser</span>
+            <span class="pro-tag">PRO</span>
+          </button>
+          <button type="button" class="tool-btn" data-tool="blur">
+            <span class="tool-btn__icon">▒</span>
+            <span id="lblToolBlur">Blur Redact</span>
+          </button>
+          <button type="button" class="tool-btn" data-tool="pixel">
+            <span class="tool-btn__icon">▦</span>
+            <span id="lblToolPixel">Pixelate</span>
+            <span class="pro-tag">PRO</span>
+          </button>
+          <button type="button" class="tool-btn" data-tool="arrow">
+            <span class="tool-btn__icon">↗</span>
+            <span id="lblToolArrow">Arrow</span>
+          </button>
+          <button type="button" class="tool-btn" data-tool="rect">
+            <span class="tool-btn__icon">▭</span>
+            <span id="lblToolRect">Highlight Box</span>
+          </button>
+          <button type="button" class="tool-btn" data-tool="step">
+            <span class="tool-btn__icon">①</span>
+            <span id="lblToolStep">Step Badge ①</span>
+            <span class="pro-tag">PRO</span>
+          </button>
+          <button type="button" class="tool-btn" data-tool="spotlight">
+            <span class="tool-btn__icon">◉</span>
+            <span id="lblToolSpotlight">Spotlight Dim</span>
+            <span class="pro-tag">PRO</span>
+          </button>
+          <button type="button" class="tool-btn" data-tool="text">
+            <span class="tool-btn__icon">T</span>
+            <span id="lblToolText">Text Label</span>
+            <span class="pro-tag">PRO</span>
+          </button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field-block">
+          <span id="colorLabel" class="mini-label">Accent Color</span>
+          <div id="colorSwatches" class="color-swatches"></div>
+        </div>
+
+        <label class="field-block">
+          <div class="slider-head">
+            <span id="strokeLabel" class="mini-label">Thickness / Blur</span>
+            <span id="strokeValue" class="mono-val">5</span>
+          </div>
+          <input type="range" id="strokeSlider" min="2" max="14" step="1" value="5" />
+        </label>
+
+        <div class="divider"></div>
+
+        <div class="history-row">
+          <button type="button" id="undoBtn" class="btn btn--secondary btn--xs">↶ <span id="undoBtnText">Undo</span></button>
+          <button type="button" id="redoBtn" class="btn btn--secondary btn--xs">↷ <span id="redoBtnText">Redo</span></button>
+        </div>
+        <button type="button" id="clearAnnBtn" class="btn btn--ghost btn--xs btn--full">🗑 <span id="clearAnnBtnText">Clear Markup</span></button>
+      </aside>
+
+      <!-- Center Live Canvas Stage -->
+      <main class="stage-col">
+        <div class="stage-wrap" id="dropZone">
+          <div class="canvas-holder" id="canvasHolder">
+            <canvas id="studioCanvas" class="studio-canvas"></canvas>
+          </div>
+
+          <div id="dropOverlay" class="drop-overlay hidden">
+            <p id="emptyTitle" class="drop-overlay__title">Paste (Ctrl+V), drop an image, or capture your screen</p>
+            <p id="emptySub" class="drop-overlay__sub">100% local in your browser — screenshots never leave your device.</p>
+          </div>
+        </div>
+
+        <!-- Export Floating Dock -->
+        <div class="export-bar">
+          <div class="export-bar__group">
+            <span id="scaleLabel" class="mini-label">Scale</span>
+            <div class="seg-group" id="scaleGroup">
+              <button type="button" class="seg-btn is-active" data-scale="1">1×</button>
+              <button type="button" class="seg-btn" data-scale="2">2× <span class="pro-tag">PRO</span></button>
+              <button type="button" class="seg-btn" data-scale="3">3× <span class="pro-tag">PRO</span></button>
+            </div>
+          </div>
+
+          <div class="export-bar__group">
+            <span id="formatLabel" class="mini-label">Format</span>
+            <div class="seg-group" id="formatGroup">
+              <button type="button" class="seg-btn is-active" data-format="image/png">PNG</button>
+              <button type="button" class="seg-btn" data-format="image/webp">WebP <span class="pro-tag">PRO</span></button>
+              <button type="button" class="seg-btn" data-format="image/jpeg">JPEG <span class="pro-tag">PRO</span></button>
+            </div>
+          </div>
+
+          <div class="export-bar__actions">
+            <span id="exportsLeftBadge" class="quota-pill">3/3 free left</span>
+            <span id="dimBadge" class="mono-pill">0 × 0</span>
+            <button type="button" id="copyBtn" class="btn btn--secondary btn--sm">📋 <span id="copyBtnText">Copy PNG</span></button>
+            <button type="button" id="downloadBtn" class="btn btn--primary btn--sm">⬇ <span id="downloadBtnText">Download</span></button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Style Inspector -->
+      <aside class="panel panel--right">
+        <h2 id="styleHeading" class="panel__title">Frame &amp; Canvas</h2>
+
+        <label class="field-block">
+          <span id="aspectLabel" class="mini-label">Canvas Size</span>
+          <select id="aspectSelect" class="select-input"></select>
+        </label>
+
+        <div class="field-block">
+          <span id="bgLabel" class="mini-label">Background</span>
+          <div id="bgGrid" class="bg-grid"></div>
+        </div>
+
+        <label id="solidColorRow" class="field-row hidden">
+          <span id="solidColorLabel" class="mini-label">Custom Color</span>
+          <input type="color" id="solidColorInput" value="#1e1b4b" class="color-input" />
+        </label>
+
+        <label class="field-block">
+          <span id="frameLabel" class="mini-label">Window Frame</span>
+          <select id="frameSelect" class="select-input"></select>
+        </label>
+
+        <label id="urlBarRow" class="field-block hidden">
+          <span id="urlBarLabel" class="mini-label">Browser URL Text</span>
+          <input type="text" id="urlBarInput" class="text-input" value="app.frameshot.studio" spellcheck="false" />
+        </label>
+
+        <label class="field-block">
+          <div class="slider-head">
+            <span id="paddingLabel" class="mini-label">Padding</span>
+            <span id="paddingValue" class="mono-val">72px</span>
+          </div>
+          <input type="range" id="paddingSlider" min="32" max="160" step="4" value="72" />
+        </label>
+
+        <label class="field-block">
+          <div class="slider-head">
+            <span id="radiusLabel" class="mini-label">Corner Radius</span>
+            <span id="radiusValue" class="mono-val">14px</span>
+          </div>
+          <input type="range" id="radiusSlider" min="0" max="36" step="2" value="14" />
+        </label>
+
+        <label class="field-block">
+          <div class="slider-head">
+            <span id="shadowLabel" class="mini-label">Shadow</span>
+            <span id="shadowValue" class="mono-val">42</span>
+          </div>
+          <input type="range" id="shadowSlider" min="0" max="90" step="2" value="42" />
+        </label>
+
+        <label class="field-block">
+          <div class="slider-head">
+            <span class="mini-label"><span id="tiltLabel">3D Subtle Tilt</span> <span class="pro-tag">PRO</span></span>
+            <span id="tiltValue" class="mono-val">0</span>
+          </div>
+          <input type="range" id="tiltSlider" min="-6" max="6" step="1" value="0" />
+        </label>
+
+        <label class="field-block">
+          <span class="mini-label"><span id="watermarkLabel">Custom Brand Tag</span> <span class="pro-tag">PRO</span></span>
+          <input type="text" id="watermarkInput" class="text-input" placeholder="e.g. @yourhandle" spellcheck="false" />
+        </label>
+
+        <div class="divider"></div>
+
+        <button type="button" id="savePresetBtn" class="btn btn--secondary btn--xs btn--full">★ <span id="savePresetBtnText">Save Style Preset</span> <span class="pro-tag">PRO</span></button>
+        <div id="savedPresetsList" class="mini-list"></div>
+      </aside>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Settings & License Modal -->
+  <dialog id="settingsDialog" class="modal" closedby="any" aria-labelledby="settingsTitle">
+    <div class="modal__head">
+      <h2 id="settingsTitle" class="modal__title">Settings &amp; Pro License</h2>
+      <button type="button" class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+    </div>
+
+    <div class="settings-rows">
+      <label class="field-row">
+        <span id="langLabel">Language</span>
+        <select id="languageSelect" class="select-input select-input--compact">
+          <option value="en">English</option>
+          <option value="tr">Türkçe</option>
         </select>
       </label>
-      <label class="field">
-        <span>Header Title (Optional)</span>
-        <input type="text" id="topCaption" placeholder="e.g. Export AI chats in 1 click" />
+      <label class="field-row">
+        <span id="themeLabel">Theme</span>
+        <select id="themeSelect" class="select-input select-input--compact">
+          <option value="system" id="optThemeSystem">System</option>
+          <option value="dark" id="optThemeDark">Dark</option>
+          <option value="light" id="optThemeLight">Light</option>
+        </select>
       </label>
+    </div>
 
-      <div style="border-block-start:1px solid var(--border); padding-block-start:0.85rem; display:grid; gap:0.5rem;">
-        <strong style="font-size:0.84rem;">Sensitive Data Blur Tool</strong>
-        <small style="color:var(--muted); font-size:0.78rem;">Drag anywhere on the screenshot preview to blur emails, API keys, or prices.</small>
-        <div style="display:flex; gap:0.5rem;">
-          <button type="button" class="btn" id="btnUndoBlur" style="flex:1;">Undo Blur</button>
-          <button type="button" class="btn" id="btnClearBlur" style="flex:1;">Clear All</button>
+    <div class="license-box">
+      <div class="license-box__head">
+        <h3 id="licenseHeading" class="license-box__title">FrameShot Pro License</h3>
+        <span id="licensePill" class="badge badge--free">FREE</span>
+      </div>
+      <p id="licenseDesc" class="muted-text"></p>
+
+      <div id="licenseForm" class="license-form">
+        <input type="text" id="licenseInput" class="text-input" placeholder="Enter Gumroad license key…" autocomplete="off" spellcheck="false" />
+        <div class="btn-row">
+          <button type="button" id="activateBtn" class="btn btn--sm btn--primary">Activate</button>
+          <button type="button" id="buyFromSettingsBtn" class="btn btn--sm btn--secondary">Get Pro</button>
         </div>
       </div>
-    </aside>
 
-    <section class="stage-wrap" id="dropArea">
-      <canvas id="stage" width="1280" height="800"></canvas>
-      <div class="hint">Tip: Press <b>Ctrl+V</b> anywhere on this page to paste a screenshot from your clipboard, or drag to blur sensitive text.</div>
-    </section>
-  </main>
-
-  <dialog id="proDialog">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-block-end:0.75rem;">
-      <h3 style="margin:0;">Unlock FrameShot Pro</h3>
-      <button type="button" class="btn" id="btnClosePro">✕</button>
-    </div>
-    <p style="margin:0 0 0.85rem; color:var(--muted); font-size:0.88rem;">One-time Gumroad license — removes subtle badge, unlocks 4K retina exports &amp; batch presets.</p>
-    <div style="display:grid; gap:0.65rem;">
-      <a class="btn btn-pro" href="https://alpovic.gumroad.com/l/frameshot" target="_blank" rel="noopener">Get FrameShot Pro on Gumroad →</a>
-      <input id="licenseInput" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" />
-      <button type="button" class="btn btn-primary" id="btnActivate">Activate License</button>
-      <small id="licenseMsg" style="color:var(--muted);"></small>
+      <div id="licenseActiveBox" class="license-active hidden">
+        <code id="maskedKeyLabel" class="mono-pill"></code>
+        <button type="button" id="deactivateBtn" class="btn btn--xs btn--danger">Deactivate</button>
+      </div>
     </div>
   </dialog>
 
-  <script>
-    const $ = (id) => document.getElementById(id);
-    const canvas = $("stage");
-    const ctx = canvas.getContext("2d");
-    let gradColors = ["#4f46e5", "#ec4899"];
-    let userImg = null;
-    let blurs = []; // normalized [x, y, w, h] relative to full canvas
-    let dragStart = null;
-    let dragCurr = null;
-    let isPro = Boolean(localStorage.getItem("frameshot_pro_v1"));
+  <!-- Pro Upgrade Modal (with direct inline license key input!) -->
+  <dialog id="proDialog" class="modal" closedby="any" aria-labelledby="proModalTitle">
+    <div class="modal__head">
+      <h2 id="proModalTitle" class="modal__title">Unlock FrameShot Pro</h2>
+      <button type="button" class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+    </div>
+    <p id="proModalSub" class="muted-text"></p>
+    <ul class="perk-list">
+      <li id="proPerk1"></li>
+      <li id="proPerk2"></li>
+      <li id="proPerk3"></li>
+      <li id="proPerk4"></li>
+    </ul>
+    <button type="button" id="proCheckoutBtn" class="btn btn--sm btn--primary btn--full">Get Lifetime Pro on Gumroad</button>
+    <div class="pro-license-inline">
+      <label for="proLicenseInput" id="alreadyHaveKeyText" class="pro-license-inline__label">Already have a license key?</label>
+      <div class="pro-license-inline__row">
+        <input type="text" id="proLicenseInput" class="text-input" placeholder="Enter Gumroad license key…" autocomplete="off" spellcheck="false" />
+        <button type="button" id="proActivateBtn" class="btn btn--sm btn--secondary">Activate</button>
+      </div>
+    </div>
+  </dialog>
 
-    function createDemoImage() {
-      const c = document.createElement("canvas");
-      c.width = 960; c.height = 560;
-      const g = c.getContext("2d");
-      g.fillStyle = "#0f172a"; g.fillRect(0, 0, 960, 560);
-      g.fillStyle = "#1e293b"; g.fillRect(32, 32, 896, 72);
-      g.fillStyle = "#38bdf8"; g.font = "bold 28px Inter, sans-serif"; g.fillText("Your Screenshot Preview — Paste (Ctrl+V) or Upload", 58, 78);
-      g.fillStyle = "#1e293b"; g.fillRect(32, 130, 430, 390);
-      g.fillRect(496, 130, 432, 390);
-      g.fillStyle = "#94a3b8"; g.font = "22px Inter, sans-serif";
-      g.fillText("• Drag on the canvas to blur", 62, 195);
-      g.fillText("• Pick a studio gradient", 62, 245);
-      g.fillText("• Add macOS window chrome", 62, 295);
-      g.fillText("• Export crisp PNG in 1 click", 62, 345);
-      g.fillStyle = "#f87171"; g.font = "bold 22px monospace";
-      g.fillText("SECRET_KEY = sk_live_9821xxxx", 528, 220);
-      g.fillStyle = "#34d399"; g.fillText("Try dragging over this line!", 528, 270);
-      const img = new Image();
-      img.onload = () => { userImg = img; render(); };
-      img.src = c.toDataURL();
-    }
-
-    function render() {
-      if (!userImg) return;
-      const pad = Number($("padRange").value);
-      const rad = Number($("radRange").value);
-      const frame = $("frameStyle").value;
-      const caption = $("topCaption").value.trim();
-      const barH = frame === "none" ? 0 : 40;
-      const capH = caption ? 64 : 0;
-
-      const maxW = 1100;
-      const scale = userImg.width > maxW ? maxW / userImg.width : 1;
-      const iw = Math.round(userImg.width * scale);
-      const ih = Math.round(userImg.height * scale);
-
-      canvas.width = iw + pad * 2;
-      canvas.height = ih + barH + capH + pad * 2;
-
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, gradColors[0]);
-      grad.addColorStop(1, gradColors[1]);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      if (caption) {
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 34px Inter, system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(caption, canvas.width / 2, pad + capH / 2 - 8);
-      }
-
-      const x = pad, y = pad + capH, w = iw, h = ih + barH;
-      ctx.save();
-      ctx.shadowColor = "rgba(0,0,0,0.38)";
-      ctx.shadowBlur = 46;
-      ctx.shadowOffsetY = 22;
-      ctx.fillStyle = frame === "mac-light" ? "#f1f5f9" : "#111827";
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, rad);
-      ctx.fill();
-      ctx.restore();
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, rad);
-      ctx.clip();
-
-      if (frame !== "none") {
-        ctx.fillStyle = frame === "mac-light" ? "#e2e8f0" : "#1e293b";
-        ctx.fillRect(x, y, w, barH);
-        const dots = ["#ef4444", "#f59e0b", "#22c55e"];
-        dots.forEach((col, i) => {
-          ctx.fillStyle = col;
-          ctx.beginPath();
-          ctx.arc(x + 22 + i * 20, y + barH / 2, 6, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      }
-      ctx.drawImage(userImg, x, y + barH, iw, ih);
-
-      // Apply pixelation blur boxes
-      const allBlurs = dragStart && dragCurr ? [...blurs, normRect(dragStart, dragCurr)] : blurs;
-      allBlurs.forEach(([bx, by, bw, bh]) => {
-        const px = Math.round(bx * canvas.width), py = Math.round(by * canvas.height);
-        const pw = Math.max(4, Math.round(bw * canvas.width)), ph = Math.max(4, Math.round(bh * canvas.height));
-        const temp = document.createElement("canvas");
-        const block = 14;
-        temp.width = Math.max(1, Math.round(pw / block));
-        temp.height = Math.max(1, Math.round(ph / block));
-        const tctx = temp.getContext("2d");
-        tctx.drawImage(canvas, px, py, pw, ph, 0, 0, temp.width, temp.height);
-        ctx.save();
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(temp, 0, 0, temp.width, temp.height, px, py, pw, ph);
-        ctx.restore();
-      });
-      ctx.restore();
-
-      if (!isPro) {
-        ctx.fillStyle = "rgba(255,255,255,0.65)";
-        ctx.font = "700 14px Inter, sans-serif";
-        ctx.textAlign = "right";
-        ctx.fillText("FrameShot Web", canvas.width - 18, canvas.height - 14);
-      }
-    }
-
-    function normRect(a, b) {
-      return [Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y)];
-    }
-    function getPos(e) {
-      const r = canvas.getBoundingClientRect();
-      return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
-    }
-    canvas.addEventListener("pointerdown", (e) => { dragStart = getPos(e); dragCurr = dragStart; canvas.setPointerCapture(e.pointerId); });
-    canvas.addEventListener("pointermove", (e) => { if (!dragStart) return; dragCurr = getPos(e); render(); });
-    canvas.addEventListener("pointerup", () => {
-      if (!dragStart || !dragCurr) return;
-      const rect = normRect(dragStart, dragCurr);
-      if (rect[2] > 0.01 && rect[3] > 0.01) blurs.push(rect);
-      dragStart = dragCurr = null;
-      render();
-    });
-
-    function loadBlob(blob) {
-      const img = new Image();
-      img.onload = () => { userImg = img; blurs = []; render(); };
-      img.src = URL.createObjectURL(blob);
-    }
-    $("imgInput").addEventListener("change", (e) => { if (e.target.files?.[0]) loadBlob(e.target.files[0]); });
-    window.addEventListener("paste", (e) => {
-      for (const item of e.clipboardData?.items || []) {
-        if (item.type.startsWith("image/")) { loadBlob(item.getAsFile()); break; }
-      }
-    });
-    $("dropArea").addEventListener("dragover", (e) => e.preventDefault());
-    $("dropArea").addEventListener("drop", (e) => {
-      e.preventDefault();
-      const f = e.dataTransfer?.files?.[0];
-      if (f && f.type.startsWith("image/")) loadBlob(f);
-    });
-
-    $("grads").addEventListener("click", (e) => {
-      const b = e.target.closest(".grad-btn");
-      if (!b) return;
-      gradColors = b.dataset.g.split(",");
-      document.querySelectorAll(".grad-btn").forEach((x) => x.classList.toggle("active", x === b));
-      render();
-    });
-    $("padRange").addEventListener("input", () => { $("valPad").textContent = $("padRange").value; render(); });
-    $("radRange").addEventListener("input", () => { $("valRad").textContent = $("radRange").value; render(); });
-    $("frameStyle").addEventListener("change", render);
-    $("topCaption").addEventListener("input", render);
-    $("btnUndoBlur").addEventListener("click", () => { blurs.pop(); render(); });
-    $("btnClearBlur").addEventListener("click", () => { blurs = []; render(); });
-
-    $("btnDownload").addEventListener("click", () => {
-      const a = document.createElement("a");
-      a.download = "frameshot-mockup.png";
-      a.href = canvas.toDataURL("image/png");
-      a.click();
-    });
-    $("btnCopy").addEventListener("click", () => {
-      canvas.toBlob(async (blob) => {
-        try {
-          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-          $("btnCopy").textContent = "Copied!";
-          setTimeout(() => $("btnCopy").textContent = "Copy PNG", 1600);
-        } catch {
-          alert("Use Download PNG in this browser.");
-        }
-      });
-    });
-
-    $("btnPro").addEventListener("click", () => $("proDialog").showModal());
-    $("btnClosePro").addEventListener("click", () => $("proDialog").close());
-    $("btnActivate").addEventListener("click", () => {
-      const k = $("licenseInput").value.trim().toUpperCase();
-      if (!/^[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}$/.test(k)) {
-        $("licenseMsg").textContent = "Format: XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX";
-        return;
-      }
-      localStorage.setItem("frameshot_pro_v1", k);
-      isPro = true;
-      $("btnPro").textContent = "✓ Pro Active";
-      $("proDialog").close();
-      render();
-    });
-    if (isPro) $("btnPro").textContent = "✓ Pro Active";
-    createDemoImage();
-  </script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/gumroad.js"></script>
+  <script defer src="js/canvas-engine.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>

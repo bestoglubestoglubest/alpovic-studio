@@ -1,364 +1,296 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light dark" />
-  <title>RedactVault Web — True Uncopyable Local PDF Redactor &amp; Signer</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%23dc2626%22%2F%3E%3Cpath%20d%3D%22M18%2012h19l11%2011v29H18V12zm17%204v9h9l-9-9z%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2223%22%20y%3D%2231%22%20width%3D%2218%22%20height%3D%226%22%20rx%3D%222%22%20fill%3D%22%23111827%22%2F%3E%3Crect%20x%3D%2223%22%20y%3D%2241%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%222%22%20fill%3D%22%23111827%22%2F%3E%3C%2Fsvg%3E" />
-  <meta name="description" content="Permanently redact sensitive info, auto-scan PII (emails, phones, IBANs), and sign PDFs 100% locally in your browser — files never leave your device." />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-  <style>
-    :root {
-      --bg-light: #f1f5f9; --bg-dark: #090e1a;
-      --surface-light: #ffffff; --surface-dark: #111827;
-      --surface-2-light: #f8fafc; --surface-2-dark: #1e293b;
-      --text-light: #0f172a; --text-dark: #f1f5f9;
-      --muted-light: #475569; --muted-dark: #94a3b8;
-      --border-light: #dbe3ee; --border-dark: #263244;
-      --brand: #dc2626;
-      --bg: var(--bg-light); --surface: var(--surface-light); --surface-2: var(--surface-2-light);
-      --text: var(--text-light); --muted: var(--muted-light); --border: var(--border-light);
-      color-scheme: light dark; accent-color: var(--brand);
-      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root { --bg: var(--bg-dark); --surface: var(--surface-dark); --surface-2: var(--surface-2-dark); --text: var(--text-dark); --muted: var(--muted-dark); --border: var(--border-dark); }
-    }
-    @supports (color: light-dark(white, black)) {
-      :root {
-        --bg: light-dark(var(--bg-light), var(--bg-dark));
-        --surface: light-dark(var(--surface-light), var(--surface-dark));
-        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
-        --text: light-dark(var(--text-light), var(--text-dark));
-        --muted: light-dark(var(--muted-light), var(--muted-dark));
-        --border: light-dark(var(--border-light), var(--border-dark));
-      }
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); min-block-size: 100dvb; }
-    a { color: inherit; text-decoration: none; }
-    .topbar {
-      position: sticky; inset-block-start: 0; z-index: 20;
-      background: var(--surface); border-block-end: 1px solid var(--border);
-      padding: 0.75rem 1.25rem; display: flex; flex-wrap: wrap; align-items: safe center; justify-content: space-between; gap: 0.75rem;
-    }
-    .brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; }
-    .mark { inline-size: 34px; block-size: 34px; border-radius: 9px; background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; display: grid; place-items: center; font-weight: 900; }
-    .pill { font-size: 0.74rem; font-weight: 700; padding: 0.22rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, #10b981 15%, transparent); color: light-dark(#047857, #34d399); }
-    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; font-size: 0.84rem; padding: 0.5rem 0.9rem; border-radius: 9px; cursor: pointer; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-    .btn-pro { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: transparent; color: #fff; }
-
-    .layout { max-inline-size: 1360px; margin-inline: auto; padding: 1.25rem; display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
-    @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.15rem; display: grid; gap: 0.9rem; }
-    .tool-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-    .tool-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
-    .sig-pad { inline-size: 100%; block-size: 110px; background: #fff; border: 1px solid var(--border); border-radius: 10px; cursor: crosshair; touch-action: none; }
-
-    .viewer { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; display: grid; justify-items: center; gap: 1rem; min-block-size: 560px; }
-    .pager { display: flex; align-items: center; gap: 0.75rem; font-size: 0.88rem; font-weight: 700; }
-    canvas#pdfCanvas { max-inline-size: 100%; block-size: auto; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 12px 36px rgba(0,0,0,0.14); cursor: crosshair; background: #fff; touch-action: none; }
-    .empty-state { display: grid; place-items: center; gap: 0.75rem; padding: 3rem 1.5rem; text-align: center; border: 2px dashed var(--border); border-radius: 14px; inline-size: 100%; background: var(--surface-2); }
-    dialog { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); padding: 1.4rem; inline-size: min(440px, 100% - 2rem); }
-    dialog::backdrop { background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(4px); }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>RedactVault — True Uncopyable Local PDF Redactor &amp; Signer</title>
+  <meta name="description" content="Permanently redact sensitive PDFs &amp; images 100% locally in your browser. True pixel-flattened export destroys hidden text layers and metadata, plus Auto-PII detection and signing.">
+  <link rel="icon" type="image/png" href="icons/icon-48.png">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="vendor/pdf.min.js"></script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/gumroad.js"></script>
+  <script defer src="js/pdf-engine.js"></script>
+  <script defer src="js/app.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="mark">RV</div>
-      <span>RedactVault Web</span>
-      <span class="pill">True Flattened PDF · 100% Offline</span>
-    </div>
-    <div class="actions">
-      <a class="btn" href="../">← Alpovic Studios</a>
-      <button type="button" class="btn btn-primary" id="btnExport" disabled>Export Uncopyable PDF</button>
-      <button type="button" class="btn btn-pro" id="btnPro">★ Pro</button>
-    </div>
-  </header>
-
-  <main class="layout">
-    <aside class="card">
-      <label class="btn btn-primary" for="fileInput" style="text-align:center;">
-        Open PDF or Image Locally
-        <input type="file" id="fileInput" accept="application/pdf,image/*" style="display:none;" />
-      </label>
-
-      <div>
-        <small style="font-weight:800; color:var(--muted); display:block; margin-block-end:0.4rem;">ACTIVE TOOL</small>
-        <div class="tool-row">
-          <button type="button" class="btn tool-btn active" id="modeRedact">■ Black Redact</button>
-          <button type="button" class="btn tool-btn" id="modeSign">✍ Place Signature</button>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-icon" src="icons/icon-48.png" alt="RedactVault" width="38" height="38">
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-name">RedactVault</h1>
+            <button id="planBadgeBtn" type="button" class="plan-badge is-free">FREE</button>
+          </div>
+          <p id="subtitleText" class="brand-sub" data-i18n="subtitle">True Uncopyable Local PDF Redactor, Auto-PII Scanner &amp; Signer</p>
         </div>
       </div>
 
-      <button type="button" class="btn" id="btnAutoPii" disabled>🔍 Auto-Scan PII (Email / Phone / ID)</button>
-      <small id="piiStatus" style="color:var(--muted); font-size:0.8rem;">Every exported page is rasterized — redacted text cannot be copied or recovered.</small>
+      <div class="topbar-actions">
+        <button id="quickLangBtn" type="button" class="ghost-btn" aria-label="Toggle language">EN</button>
+        <button id="openSettingsBtn" type="button" class="ghost-btn" aria-label="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span data-i18n="settings">Settings</span>
+        </button>
+      </div>
+    </header>
 
-      <div style="border-block-start:1px solid var(--border); padding-block-start:0.85rem; display:grid; gap:0.5rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="font-size:0.84rem;">Draw Your Signature</strong>
-          <button type="button" class="btn" id="btnClearSig" style="padding:0.25rem 0.55rem; font-size:0.76rem;">Clear</button>
+    <!-- Upload + Sample Bar -->
+    <section class="upload-bar">
+      <div id="docDropzone" class="doc-dropzone" tabindex="0" role="button">
+        <input id="docFileInput" type="file" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" multiple hidden>
+        <div class="drop-badge" aria-hidden="true">PDF / IMG</div>
+        <div class="drop-copy">
+          <strong data-i18n="dropTitle">Drop PDF or image files here (PDF, PNG, JPG, WEBP) or click to browse</strong>
+          <span data-i18n="dropSub">100% local in your browser — documents never touch any server.</span>
         </div>
-        <canvas id="sigPad" class="sig-pad" width="300" height="110"></canvas>
-        <small style="color:var(--muted); font-size:0.76rem;">Draw above, switch to "Place Signature", then click anywhere on the document.</small>
       </div>
 
-      <div class="tool-row">
-        <button type="button" class="btn" id="btnUndo" disabled>Undo</button>
-        <button type="button" class="btn" id="btnClearPage" disabled>Clear Page</button>
+      <div class="upload-cta-col">
+        <button id="loadSampleBtn" type="button" class="secondary-btn" data-i18n="sampleBtn">Load Sample Bank Statement</button>
+        <button id="mergeFileBtn" type="button" class="ghost-btn" disabled>
+          <span data-i18n="addMoreBtn">Merge Another PDF / Image</span>
+          <span class="mini-pro-pill pro-only-tag">PRO</span>
+        </button>
+        <input id="mergeFileInput" type="file" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" multiple hidden>
       </div>
-    </aside>
-
-    <section class="viewer">
-      <div class="pager" id="pager" style="display:none;">
-        <button type="button" class="btn" id="btnPrev">← Prev</button>
-        <span id="pageLabel">Page 1 / 1</span>
-        <button type="button" class="btn" id="btnNext">Next →</button>
-      </div>
-
-      <div class="empty-state" id="emptyState">
-        <strong style="font-size:1.1rem;">Drop or open a PDF / ID photo to redact safely</strong>
-        <p style="margin:0; max-inline-size:48ch; color:var(--muted); font-size:0.9rem;">
-          Unlike fake PDF redactors that just draw a box over selectable text, RedactVault flattens every page into pixels locally in your browser so hidden text is permanently destroyed.
-        </p>
-      </div>
-
-      <canvas id="pdfCanvas" style="display:none;"></canvas>
     </section>
-  </main>
 
-  <dialog id="proDialog">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-block-end:0.75rem;">
-      <h3 style="margin:0;">Unlock RedactVault Pro</h3>
-      <button type="button" class="btn" id="btnClosePro">✕</button>
-    </div>
-    <p style="margin:0 0 0.85rem; color:var(--muted); font-size:0.88rem;">One-time Gumroad license — unlimited multi-page PDF exports (Free: up to 2 pages) &amp; priority Auto-PII scanning.</p>
-    <div style="display:grid; gap:0.65rem;">
-      <a class="btn btn-pro" href="https://alpovic.gumroad.com/l/redactvault" target="_blank" rel="noopener">Get RedactVault Pro on Gumroad →</a>
-      <input id="licenseInput" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" />
-      <button type="button" class="btn btn-primary" id="btnActivate">Activate License</button>
-      <small id="licenseMsg" style="color:var(--muted);"></small>
+    <!-- Symmetrical 3-Card Security Status Strip -->
+    <section class="kpi-grid-3">
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="statPages">Pages</span>
+        <strong id="statPagesVal" class="kpi-value">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="statRedactions">Redactions</span>
+        <strong id="statRedactionsVal" class="kpi-value">0</strong>
+      </div>
+      <div class="kpi-card is-safe">
+        <span class="kpi-label" data-i18n="statPrivacy">Text Layer &amp; Metadata</span>
+        <strong id="statPrivacyVal" class="kpi-value is-safe-text" data-i18n="statPrivacyVal">100% Destroyed on Export</strong>
+      </div>
+    </section>
+
+    <!-- 3-Column Studio Workspace -->
+    <main class="workspace-grid">
+      <!-- Left Rail: Page Thumbnails -->
+      <aside class="card pages-rail">
+        <div class="card-head">
+          <h2 class="card-title" data-i18n="pagesTitle">Pages</h2>
+          <span id="activeFileBadge" class="mono-pill">0 / 0</span>
+        </div>
+        <div id="pageThumbList" class="page-thumb-list"></div>
+        <div class="page-rail-actions">
+          <button id="moveUpBtn" type="button" class="ghost-btn btn-sm" disabled data-i18n="moveUpBtn">Move Up</button>
+          <button id="moveDownBtn" type="button" class="ghost-btn btn-sm" disabled data-i18n="moveDownBtn">Move Down</button>
+          <button id="deletePageBtn" type="button" class="danger-btn btn-sm" disabled data-i18n="deletePageBtn">Remove Page</button>
+        </div>
+      </aside>
+
+      <!-- Center: Tool Strip + Interactive Document Canvas -->
+      <section class="card canvas-card">
+        <div class="editor-toolbar">
+          <div class="tool-group">
+            <button id="toolRedactBtn" type="button" class="tool-btn is-active" data-tool="redact" data-i18n="toolRedact">Redact Box</button>
+            <button id="toolSignBtn" type="button" class="tool-btn" data-tool="sign">
+              <span data-i18n="toolSign">Place Signature</span>
+              <span class="mini-pro-pill pro-only-tag">PRO</span>
+            </button>
+            <button id="toolSelectBtn" type="button" class="tool-btn" data-tool="select" data-i18n="toolSelect">Select / Delete</button>
+          </div>
+
+          <div class="tool-group">
+            <button id="styleBlackBtn" type="button" class="tool-btn is-active" data-style="black" data-i18n="styleBlack">Solid Black</button>
+            <button id="styleWhiteBtn" type="button" class="tool-btn" data-style="white">
+              <span data-i18n="styleWhite">Whiteout</span>
+              <span class="mini-pro-pill pro-only-tag">PRO</span>
+            </button>
+            <button id="styleBlurBtn" type="button" class="tool-btn" data-style="blur">
+              <span data-i18n="styleBlur">Heavy Blur</span>
+              <span class="mini-pro-pill pro-only-tag">PRO</span>
+            </button>
+          </div>
+
+          <div class="tool-group">
+            <button id="undoBtn" type="button" class="ghost-btn btn-sm" disabled data-i18n="undoBtn">Undo</button>
+            <button id="redoBtn" type="button" class="ghost-btn btn-sm" disabled data-i18n="redoBtn">Redo</button>
+            <button id="clearPageBtn" type="button" class="ghost-btn btn-sm" disabled data-i18n="clearPageBtn">Clear Page</button>
+          </div>
+        </div>
+
+        <div id="canvasViewport" class="canvas-viewport">
+          <div id="emptyStateBox" class="empty-state">
+            <strong>RedactVault Local Studio</strong>
+            <span data-i18n="dropSub">100% local in your browser — documents never touch any server.</span>
+          </div>
+          <canvas id="docCanvas" hidden></canvas>
+        </div>
+      </section>
+
+      <!-- Right Inspector: Auto-PII + Signature Pad + Export -->
+      <aside class="inspector-col">
+        <!-- Auto-PII Scanner (Pro) -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">
+              <span data-i18n="piiTitle">Auto-PII Sensitive Data Finder</span>
+              <span class="mini-pro-pill pro-only-tag">PRO</span>
+            </h2>
+          </div>
+
+          <div class="pro-gate-container" id="piiGateWrap">
+            <div class="inspector-stack">
+              <p class="card-sub" data-i18n="piiSub">Scan document text locally for IBAN, Email, Phone, Credit Cards &amp; National IDs.</p>
+              <button id="piiScanBtn" type="button" class="primary-btn full-btn" disabled data-i18n="piiScanBtn">Scan &amp; Redact All PII</button>
+              <div id="piiResultBox" class="pii-result-box" data-i18n="piiEmpty">No scan run yet — click Scan to find sensitive data on this document.</div>
+            </div>
+            <div class="pro-overlay" id="piiOverlay">
+              <button type="button" class="primary-btn open-pro-trigger" data-i18n="proModalTitle">Unlock RedactVault Pro</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick Signature Pad (Pro Placement) -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">
+              <span data-i18n="signTitle">Quick Signature Pad</span>
+              <span class="mini-pro-pill pro-only-tag">PRO</span>
+            </h2>
+          </div>
+          <div class="inspector-stack">
+            <canvas id="sigPadCanvas" class="sig-pad-canvas" width="268" height="90"></canvas>
+            <div class="seg-two">
+              <button id="sigClearBtn" type="button" class="ghost-btn btn-sm" data-i18n="signClearBtn">Clear</button>
+              <button id="sigSaveBtn" type="button" class="secondary-btn btn-sm">
+                <span data-i18n="signSaveBtn">Use Signature</span>
+                <span class="mini-pro-pill pro-only-tag">PRO</span>
+              </button>
+            </div>
+            <p class="card-sub" data-i18n="signHint">Draw your signature above, click Use Signature, then click anywhere on the document to place it.</p>
+          </div>
+        </section>
+
+        <!-- Export Flattened Clean PDF -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="exportTitle">Export Flattened Clean PDF</h2>
+            <span id="freeExportQuotaBadge" class="mono-pill pro-only-tag">(2/2 Free)</span>
+          </div>
+          <div class="inspector-stack">
+            <span class="field-label" data-i18n="dpiLabel">Export Resolution</span>
+            <div class="seg-two">
+              <button id="dpi150Btn" type="button" class="seg-btn is-active" data-dpi="150" data-i18n="dpiStandard">150 DPI (Standard)</button>
+              <button id="dpi300Btn" type="button" class="seg-btn" data-dpi="300">
+                <span data-i18n="dpiPrint">300 DPI (Print Pro)</span>
+                <span class="mini-pro-pill pro-only-tag">PRO</span>
+              </button>
+            </div>
+            <label class="check-row" for="stripMetaCheck">
+              <input id="stripMetaCheck" type="checkbox" checked>
+              <span data-i18n="stripMetaLabel">Strip all hidden PDF metadata</span>
+            </label>
+            <button id="exportPdfBtn" type="button" class="primary-btn full-btn" disabled>
+              <span id="exportPdfLabel" data-i18n="exportPdfBtn">Download Flattened PDF</span>
+            </button>
+            <button id="exportPngBtn" type="button" class="secondary-btn full-btn" disabled data-i18n="exportPngBtn">Download Page PNG</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      <span>RedactVault v1.0.1 — 100% Local Zero-Server PDF Redaction Engine</span>
+      <a href="docs/privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+    </footer>
+  </div>
+
+  <!-- Settings Dialog -->
+  <dialog id="settingsDialog" class="modal-dialog" closedby="any">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <h2 data-i18n="settingsTitle">Settings &amp; Pro License</h2>
+        <button id="closeSettingsBtn" type="button" class="icon-close-btn" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-section">
+        <span class="field-label" data-i18n="langLabel">Language</span>
+        <div class="seg-two">
+          <button id="langEnBtn" type="button" class="seg-btn" data-lang="en">English</button>
+          <button id="langTrBtn" type="button" class="seg-btn" data-lang="tr">Türkçe</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <span class="field-label" data-i18n="themeLabel">Theme</span>
+        <div class="seg-three">
+          <button id="themeDarkBtn" type="button" class="seg-btn" data-theme="dark" data-i18n="themeDark">Dark</button>
+          <button id="themeLightBtn" type="button" class="seg-btn" data-theme="light" data-i18n="themeLight">Light</button>
+          <button id="themeSystemBtn" type="button" class="seg-btn" data-theme="system" data-i18n="themeSystem">System</button>
+        </div>
+      </div>
+
+      <div class="modal-section license-box">
+        <div class="license-head-row">
+          <strong data-i18n="licenseHeading">RedactVault Pro License</strong>
+          <span id="settingsPlanPill" class="plan-badge is-free">FREE</span>
+        </div>
+        <p id="settingsLicenseDesc" class="modal-desc"></p>
+
+        <div id="settingsLicenseForm" class="license-input-row">
+          <input id="settingsLicenseInput" type="text" class="input-ctrl" autocomplete="off" spellcheck="false">
+          <button id="settingsActivateBtn" type="button" class="primary-btn" data-i18n="activateBtn">Activate</button>
+        </div>
+
+        <div id="settingsActiveRow" class="license-active-row" hidden>
+          <code id="settingsMaskedKey" class="masked-key"></code>
+          <button id="deactivateBtn" type="button" class="danger-btn btn-sm" data-i18n="deactivateBtn">Deactivate</button>
+        </div>
+
+        <a id="settingsCheckoutLink" class="secondary-btn full-btn" target="_blank" rel="noopener noreferrer" data-i18n="getProBtn">Get Lifetime Pro on Gumroad</a>
+      </div>
     </div>
   </dialog>
 
-  <script>
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    }
-    const $ = (id) => document.getElementById(id);
-    const canvas = $("pdfCanvas");
-    const ctx = canvas.getContext("2d");
+  <!-- Pro Upgrade Dialog (with Inline Gumroad License Key Box) -->
+  <dialog id="proDialog" class="modal-dialog" closedby="any">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <div>
+          <h2 data-i18n="proModalTitle">Unlock RedactVault Pro</h2>
+          <p class="modal-sub" data-i18n="proModalSub">One-time $15 payment via Gumroad — replace $20/mo Adobe Acrobat forever, 100% offline.</p>
+        </div>
+        <button id="closeProBtn" type="button" class="icon-close-btn" aria-label="Close">&times;</button>
+      </div>
 
-    let pages = []; // [{ baseCanvas, redacts: [[x,y,w,h]], sigs: [{x,y,w,h,img}], pdfPage? }]
-    let curIdx = 0;
-    let mode = "redact";
-    let dragStart = null, dragCurr = null;
-    let isPro = Boolean(localStorage.getItem("redactvault_pro_v1"));
+      <ul class="perk-list">
+        <li data-i18n="proPerk1">Unlimited PDF Pages &amp; Multi-PDF Merge</li>
+        <li data-i18n="proPerk2">Auto-PII Sensitive Data Finder</li>
+        <li data-i18n="proPerk3">300 DPI Print Quality &amp; Blur/Whiteout Styles</li>
+        <li data-i18n="proPerk4">Permanent Metadata Scrubbing</li>
+      </ul>
 
-    // Signature pad drawing
-    const sigCanvas = $("sigPad");
-    const sctx = sigCanvas.getContext("2d");
-    sctx.lineWidth = 2.6; sctx.lineCap = "round"; sctx.strokeStyle = "#0f172a";
-    let sigDrawing = false, sigHasInk = false;
-    function sigPos(e) {
-      const r = sigCanvas.getBoundingClientRect();
-      return { x: (e.clientX - r.left) * (sigCanvas.width / r.width), y: (e.clientY - r.top) * (sigCanvas.height / r.height) };
-    }
-    sigCanvas.addEventListener("pointerdown", (e) => {
-      sigDrawing = true; sigHasInk = true;
-      const p = sigPos(e); sctx.beginPath(); sctx.moveTo(p.x, p.y);
-      sigCanvas.setPointerCapture(e.pointerId);
-    });
-    sigCanvas.addEventListener("pointermove", (e) => {
-      if (!sigDrawing) return;
-      const p = sigPos(e); sctx.lineTo(p.x, p.y); sctx.stroke();
-    });
-    sigCanvas.addEventListener("pointerup", () => { sigDrawing = false; });
-    $("btnClearSig").addEventListener("click", () => { sctx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); sigHasInk = false; });
+      <a id="proCheckoutLink" class="primary-btn full-btn" target="_blank" rel="noopener noreferrer" data-i18n="getProBtn">Get Lifetime Pro on Gumroad</a>
 
-    function drawPage(idx, targetCanvas = canvas) {
-      const page = pages[idx];
-      if (!page) return;
-      targetCanvas.width = page.baseCanvas.width;
-      targetCanvas.height = page.baseCanvas.height;
-      const tctx = targetCanvas.getContext("2d");
-      tctx.drawImage(page.baseCanvas, 0, 0);
+      <div class="inline-license-box">
+        <label for="proLicenseInput" class="field-label" data-i18n="alreadyHaveKey">Already have a license key?</label>
+        <div class="license-input-row">
+          <input id="proLicenseInput" type="text" class="input-ctrl" autocomplete="off" spellcheck="false">
+          <button id="proActivateBtn" type="button" class="secondary-btn" data-i18n="activateBtn">Activate</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
-      // Solid black true redaction rectangles
-      tctx.fillStyle = "#000000";
-      page.redacts.forEach(([x, y, w, h]) => {
-        tctx.fillRect(x * targetCanvas.width, y * targetCanvas.height, w * targetCanvas.width, h * targetCanvas.height);
-      });
-      if (targetCanvas === canvas && dragStart && dragCurr && mode === "redact") {
-        const [x, y, w, h] = normRect(dragStart, dragCurr);
-        tctx.fillStyle = "rgba(0,0,0,0.8)";
-        tctx.fillRect(x * targetCanvas.width, y * targetCanvas.height, w * targetCanvas.width, h * targetCanvas.height);
-      }
-
-      // Signatures
-      page.sigs.forEach((s) => {
-        tctx.drawImage(s.img, s.x * targetCanvas.width, s.y * targetCanvas.height, s.w * targetCanvas.width, s.h * targetCanvas.height);
-      });
-    }
-
-    function updatePager() {
-      $("pager").style.display = pages.length > 1 ? "flex" : "none";
-      $("pageLabel").textContent = `Page ${curIdx + 1} / ${pages.length}`;
-      $("btnPrev").disabled = curIdx === 0;
-      $("btnNext").disabled = curIdx >= pages.length - 1;
-      $("emptyState").style.display = pages.length ? "none" : "grid";
-      canvas.style.display = pages.length ? "block" : "none";
-      $("btnExport").disabled = !pages.length;
-      $("btnUndo").disabled = !pages.length;
-      $("btnClearPage").disabled = !pages.length;
-      $("btnAutoPii").disabled = !pages.length || !pages[curIdx]?.pdfPage;
-      if (pages.length) drawPage(curIdx);
-    }
-
-    $("fileInput").addEventListener("change", async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      pages = []; curIdx = 0;
-      if (f.type === "application/pdf") {
-        const arr = await f.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arr }).promise;
-        for (let n = 1; n <= pdf.numPages; n++) {
-          const p = await pdf.getPage(n);
-          const vp = p.getViewport({ scale: 1.75 });
-          const bc = document.createElement("canvas");
-          bc.width = vp.width; bc.height = vp.height;
-          await p.render({ canvasContext: bc.getContext("2d"), viewport: vp }).promise;
-          pages.push({ baseCanvas: bc, redacts: [], sigs: [], pdfPage: p, viewport: vp });
-        }
-      } else {
-        const img = new Image();
-        await new Promise((res) => { img.onload = res; img.src = URL.createObjectURL(f); });
-        const bc = document.createElement("canvas");
-        bc.width = img.width; bc.height = img.height;
-        bc.getContext("2d").drawImage(img, 0, 0);
-        pages.push({ baseCanvas: bc, redacts: [], sigs: [], pdfPage: null });
-      }
-      $("piiStatus").textContent = `Loaded ${pages.length} page(s). Drag to redact or click Auto-Scan PII.`;
-      updatePager();
-    });
-
-    function normRect(a, b) {
-      return [Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y)];
-    }
-    function cPos(e) {
-      const r = canvas.getBoundingClientRect();
-      return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
-    }
-
-    canvas.addEventListener("pointerdown", (e) => {
-      if (!pages.length) return;
-      const p = cPos(e);
-      if (mode === "sign") {
-        if (!sigHasInk) { alert("Draw your signature in the signature box on the left first."); return; }
-        const img = new Image();
-        img.onload = () => {
-          const w = 0.24, h = w * (sigCanvas.height / sigCanvas.width) * (canvas.width / canvas.height);
-          pages[curIdx].sigs.push({ x: Math.max(0, p.x - w / 2), y: Math.max(0, p.y - h / 2), w, h, img });
-          drawPage(curIdx);
-        };
-        img.src = sigCanvas.toDataURL();
-        return;
-      }
-      dragStart = p; dragCurr = p;
-      canvas.setPointerCapture(e.pointerId);
-    });
-    canvas.addEventListener("pointermove", (e) => {
-      if (!dragStart || mode !== "redact") return;
-      dragCurr = cPos(e);
-      drawPage(curIdx);
-    });
-    canvas.addEventListener("pointerup", () => {
-      if (!dragStart || !dragCurr || mode !== "redact") return;
-      const r = normRect(dragStart, dragCurr);
-      if (r[2] > 0.006 && r[3] > 0.006) pages[curIdx].redacts.push(r);
-      dragStart = dragCurr = null;
-      drawPage(curIdx);
-    });
-
-    $("btnAutoPii").addEventListener("click", async () => {
-      const page = pages[curIdx];
-      if (!page?.pdfPage) return;
-      const tc = await page.pdfPage.getTextContent();
-      const vp = page.viewport;
-      const piiRegex = /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})|(\+?\d[\d\s\-()]{8,}\d)|(TR\d{2}[\d\s]{20,26})|(\b\d{3}-\d{2}-\d{4}\b)|(\b\d{11}\b)/;
-      let found = 0;
-      for (const item of tc.items) {
-        if (!item.str || !piiRegex.test(item.str)) continue;
-        const tx = pdfjsLib.Util.transform(vp.transform, item.transform);
-        const x = tx[4] / vp.width;
-        const h = Math.max(14, Math.hypot(tx[2], tx[3])) / vp.height;
-        const y = (tx[5] / vp.height) - h * 0.85;
-        const w = (item.width * vp.scale) / vp.width;
-        page.redacts.push([Math.max(0, x - 0.003), Math.max(0, y), Math.min(1, w + 0.008), h * 1.15]);
-        found++;
-      }
-      drawPage(curIdx);
-      $("piiStatus").textContent = found ? `Auto-redacted ${found} PII match(es) on this page!` : "No standard email/phone/ID patterns found in text layer.";
-    });
-
-    $("btnExport").addEventListener("click", async () => {
-      if (!pages.length) return;
-      if (!isPro && pages.length > 2) {
-        $("proDialog").showModal();
-        return;
-      }
-      $("btnExport").textContent = "Flattening PDF...";
-      const pdfDoc = await PDFLib.PDFDocument.create();
-      const temp = document.createElement("canvas");
-      for (let i = 0; i < pages.length; i++) {
-        drawPage(i, temp);
-        const pngBytes = await fetch(temp.toDataURL("image/png")).then((r) => r.arrayBuffer());
-        const embedded = await pdfDoc.embedPng(pngBytes);
-        const p = pdfDoc.addPage([temp.width * 0.5, temp.height * 0.5]);
-        p.drawImage(embedded, { x: 0, y: 0, width: temp.width * 0.5, height: temp.height * 0.5 });
-      }
-      const bytes = await pdfDoc.save();
-      const blob = new Blob([bytes], { type: "application/pdf" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "redactvault-flattened.pdf";
-      a.click();
-      $("btnExport").textContent = "Export Uncopyable PDF";
-    });
-
-    $("modeRedact").addEventListener("click", () => { mode = "redact"; $("modeRedact").classList.add("active"); $("modeSign").classList.remove("active"); });
-    $("modeSign").addEventListener("click", () => { mode = "sign"; $("modeSign").classList.add("active"); $("modeRedact").classList.remove("active"); });
-    $("btnPrev").addEventListener("click", () => { if (curIdx > 0) { curIdx--; updatePager(); } });
-    $("btnNext").addEventListener("click", () => { if (curIdx < pages.length - 1) { curIdx++; updatePager(); } });
-    $("btnUndo").addEventListener("click", () => {
-      const p = pages[curIdx];
-      if (!p) return;
-      if (mode === "sign" && p.sigs.length) p.sigs.pop();
-      else p.redacts.pop();
-      drawPage(curIdx);
-    });
-    $("btnClearPage").addEventListener("click", () => { if (pages[curIdx]) { pages[curIdx].redacts = []; pages[curIdx].sigs = []; drawPage(curIdx); } });
-
-    $("btnPro").addEventListener("click", () => $("proDialog").showModal());
-    $("btnClosePro").addEventListener("click", () => $("proDialog").close());
-    $("btnActivate").addEventListener("click", () => {
-      const k = $("licenseInput").value.trim().toUpperCase();
-      if (!/^[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}$/.test(k)) {
-        $("licenseMsg").textContent = "Format: XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX";
-        return;
-      }
-      localStorage.setItem("redactvault_pro_v1", k);
-      isPro = true;
-      $("btnPro").textContent = "✓ Pro Active";
-      $("proDialog").close();
-    });
-    if (isPro) $("btnPro").textContent = "✓ Pro Active";
-  </script>
+  <div id="toastBar" class="toast-bar" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
