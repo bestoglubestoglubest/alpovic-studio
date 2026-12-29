@@ -267,28 +267,56 @@
 
   function applyBlurRect(ctx, sourceImg, x, y, w, h, rx, ry, rw, rh, strength) {
     if (rw < 3 || rh < 3) return;
-    const tmp = document.createElement('canvas');
-    tmp.width = Math.max(1, Math.round(rw));
-    tmp.height = Math.max(1, Math.round(rh));
-    const tctx = tmp.getContext('2d');
+    const outW = Math.max(1, Math.round(rw));
+    const outH = Math.max(1, Math.round(rh));
+    const pxBlur = Math.max(1.5, Math.min(28, Number(strength) || 4.8));
+    const pad = Math.ceil(pxBlur * 2);
 
-    // Source coords in original screenshot
-    const sx = ((rx - x) / w) * sourceImg.width;
-    const sy = ((ry - y) / h) * sourceImg.height;
-    const sw = (rw / w) * sourceImg.width;
-    const sh = (rh / h) * sourceImg.height;
+    const srcCanvas = document.createElement('canvas');
+    srcCanvas.width = outW + pad * 2;
+    srcCanvas.height = outH + pad * 2;
+    const sctx = srcCanvas.getContext('2d');
 
-    const pxBlur = Math.max(1.5, Math.min(28, Number(strength) || 2.8));
-    tctx.filter = `blur(${pxBlur}px)`;
-    // Slight bleed draw to prevent dark transparent edge halo
-    const bleed = Math.ceil(pxBlur * 2);
-    tctx.drawImage(sourceImg, sx, sy, sw, sh, -bleed, -bleed, tmp.width + bleed * 2, tmp.height + bleed * 2);
-    tctx.filter = 'none';
+    const scaleX = sourceImg.width / Math.max(1, w);
+    const scaleY = sourceImg.height / Math.max(1, h);
+
+    // Fill edge fallback first so boxes touching screenshot borders never get dark edge halos
+    const cSx = Math.max(0, Math.min(sourceImg.width - 1, (rx - x) * scaleX));
+    const cSy = Math.max(0, Math.min(sourceImg.height - 1, (ry - y) * scaleY));
+    const cSw = Math.max(1, Math.min(sourceImg.width - cSx, rw * scaleX));
+    const cSh = Math.max(1, Math.min(sourceImg.height - cSy, rh * scaleY));
+    sctx.drawImage(sourceImg, cSx, cSy, cSw, cSh, 0, 0, srcCanvas.width, srcCanvas.height);
+
+    // Draw exact 1:1 source patch + surrounding pad pixels (zero zoom/shift when stacking blurs)
+    const sxRaw = (rx - x - pad) * scaleX;
+    const syRaw = (ry - y - pad) * scaleY;
+    const swRaw = (outW + pad * 2) * scaleX;
+    const shRaw = (outH + pad * 2) * scaleY;
+
+    const sx = Math.max(0, sxRaw);
+    const sy = Math.max(0, syRaw);
+    const sx2 = Math.min(sourceImg.width, sxRaw + swRaw);
+    const sy2 = Math.min(sourceImg.height, syRaw + shRaw);
+    const dx = (sx - sxRaw) / scaleX;
+    const dy = (sy - syRaw) / scaleY;
+    const dw = (sx2 - sx) / scaleX;
+    const dh = (sy2 - sy) / scaleY;
+    if (dw > 0 && dh > 0) {
+      sctx.drawImage(sourceImg, sx, sy, sx2 - sx, sy2 - sy, dx, dy, dw, dh);
+    }
+
+    const blurred = document.createElement('canvas');
+    blurred.width = srcCanvas.width;
+    blurred.height = srcCanvas.height;
+    const bctx = blurred.getContext('2d');
+    bctx.filter = `blur(${pxBlur}px)`;
+    bctx.drawImage(srcCanvas, 0, 0);
+    bctx.filter = 'none';
 
     ctx.save();
     roundRectPath(ctx, rx, ry, rw, rh, 6);
     ctx.clip();
-    ctx.drawImage(tmp, rx, ry, rw, rh);
+    ctx.drawImage(blurred, pad, pad, outW, outH, rx, ry, rw, rh);
     ctx.restore();
   }
 
@@ -518,17 +546,37 @@
     // 5. Annotations (stored in 0..1 relative image coords)
     const allItems = draftAnnotation ? [...annotations, draftAnnotation] : annotations;
 
-    // 5a. Blur & Pixelate Redaction first (so boxes/arrows can sit neatly above them)
-    for (const item of allItems) {
-      if (item.type === 'blur' || item.type === 'pixel') {
-        const rx = layout.imgX + Math.min(item.x1, item.x2) * layout.imgW;
-        const ry = layout.imgY + Math.min(item.y1, item.y2) * layout.imgH;
-        const rw = Math.abs(item.x2 - item.x1) * layout.imgW;
-        const rh = Math.abs(item.y2 - item.y1) * layout.imgH;
+    // 5a. Blur & Pixelate Redaction first (cumulatively on workCanvas so stacked blurs compound in strength!)
+    const redactItems = allItems.filter((it) => it.type === 'blur' || it.type === 'pixel');
+    if (redactItems.length > 0) {
+      const workW = Math.max(1, Math.round(layout.imgW));
+      const workH = Math.max(1, Math.round(layout.imgH));
+      const workCanvas = document.createElement('canvas');
+      workCanvas.width = workW;
+      workCanvas.height = workH;
+      const wctx = workCanvas.getContext('2d');
+      wctx.drawImage(sourceImg, 0, 0, workW, workH);
+
+      for (const item of redactItems) {
+        const lx = Math.min(item.x1, item.x2) * workW;
+        const ly = Math.min(item.y1, item.y2) * workH;
+        const lw = Math.abs(item.x2 - item.x1) * workW;
+        const lh = Math.abs(item.y2 - item.y1) * workH;
         if (item.type === 'blur') {
-          applyBlurRect(ctx, sourceImg, layout.imgX, layout.imgY, layout.imgW, layout.imgH, rx, ry, rw, rh, item.strength);
+          applyBlurRect(wctx, workCanvas, 0, 0, workW, workH, lx, ly, lw, lh, item.strength);
         } else {
-          applyPixelateRect(ctx, sourceImg, layout.imgX, layout.imgY, layout.imgW, layout.imgH, rx, ry, rw, rh, item.strength);
+          applyPixelateRect(wctx, workCanvas, 0, 0, workW, workH, lx, ly, lw, lh, item.strength);
+        }
+        if (lw >= 3 && lh >= 3) {
+          const rx = layout.imgX + Math.min(item.x1, item.x2) * layout.imgW;
+          const ry = layout.imgY + Math.min(item.y1, item.y2) * layout.imgH;
+          const rw = Math.abs(item.x2 - item.x1) * layout.imgW;
+          const rh = Math.abs(item.y2 - item.y1) * layout.imgH;
+          ctx.save();
+          roundRectPath(ctx, rx, ry, rw, rh, item.type === 'blur' ? 6 : 5);
+          ctx.clip();
+          ctx.drawImage(workCanvas, lx, ly, lw, lh, rx, ry, rw, rh);
+          ctx.restore();
         }
       }
     }
