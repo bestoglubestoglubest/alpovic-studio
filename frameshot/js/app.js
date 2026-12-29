@@ -10,7 +10,7 @@
   const PRESETS_KEY = 'frameshot_presets_v1';
   const EXPORTS_KEY = 'frameshot_exports_used_v1';
   const FREE_EXPORT_LIMIT = 2;
-  const FREE_BLUR_LIMIT = 5;
+  const FREE_BLUR_LIMIT = 3;
   const FREE_ARROW_LIMIT = 2;
   const FREE_RECT_LIMIT = 2;
   const FREE_BLUR_STRENGTH = 6.0;
