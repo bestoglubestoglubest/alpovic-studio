@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>PauseCut Web — 1-Click Audio Silence Remover &amp; Voice Polisher</title>
+  <meta name="description" content="Remove dead air and awkward pauses from podcasts, voiceovers, and recordings in 1 click — 100% locally in your browser with instant WAV export." />
+  <style>
+    :root {
+      --bg-light: #f1f5f9; --bg-dark: #090e1a;
+      --surface-light: #ffffff; --surface-dark: #111827;
+      --surface-2-light: #f8fafc; --surface-2-dark: #1e293b;
+      --text-light: #0f172a; --text-dark: #f1f5f9;
+      --muted-light: #475569; --muted-dark: #94a3b8;
+      --border-light: #dbe3ee; --border-dark: #263244;
+      --brand: #0d9488;
+      --bg: var(--bg-light); --surface: var(--surface-light); --surface-2: var(--surface-2-light);
+      --text: var(--text-light); --muted: var(--muted-light); --border: var(--border-light);
+      color-scheme: light dark; accent-color: var(--brand);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: var(--bg-dark); --surface: var(--surface-dark); --surface-2: var(--surface-2-dark); --text: var(--text-dark); --muted: var(--muted-dark); --border: var(--border-dark); }
+    }
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-block-size: 100dvb; }
+    a { color: inherit; text-decoration: none; }
+    .topbar {
+      position: sticky; inset-block-start: 0; z-index: 20;
+      background: var(--surface); border-block-end: 1px solid var(--border);
+      padding: 0.75rem 1.25rem; display: flex; flex-wrap: wrap; align-items: safe center; justify-content: space-between; gap: 0.75rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; }
+    .mark { inline-size: 34px; block-size: 34px; border-radius: 9px; background: linear-gradient(135deg, #0d9488, #0369a1); color: #fff; display: grid; place-items: center; font-weight: 900; }
+    .pill { font-size: 0.74rem; font-weight: 700; padding: 0.22rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, #10b981 15%, transparent); color: light-dark(#047857, #34d399); }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; font-size: 0.84rem; padding: 0.52rem 0.9rem; border-radius: 9px; cursor: pointer; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn-pro { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: transparent; color: #fff; }
+
+    .container { max-inline-size: 1100px; margin-inline: auto; padding: 1.25rem; display: grid; gap: 1.25rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; display: grid; gap: 1rem; }
+    .dropzone { border: 2px dashed var(--border); border-radius: 14px; padding: 2rem; text-align: center; background: var(--surface-2); cursor: pointer; display: grid; gap: 0.4rem; place-items: center; }
+    .dropzone:hover { border-color: var(--brand); }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+    label.field { display: grid; gap: 0.3rem; font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.85rem; }
+    .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem; }
+    .kpi small { font-size: 0.74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; display: block; }
+    .kpi strong { font-size: 1.4rem; display: block; margin-block-start: 0.2rem; }
+    canvas#wave { inline-size: 100%; block-size: 170px; border-radius: 12px; background: #0f172a; display: block; }
+    dialog { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); padding: 1.4rem; inline-size: min(440px, 100% - 2rem); }
+    dialog::backdrop { background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(4px); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">PC</div>
+      <span>PauseCut Web</span>
+      <span class="pill">100% Local Web Audio · Zero Uploads</span>
+    </div>
+    <div class="actions">
+      <a class="btn" href="../">← Alpovic Studio</a>
+      <button type="button" class="btn btn-pro" id="btnPro">★ Pro</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <label class="dropzone" for="audioFile">
+        <strong style="font-size:1.05rem;">Upload Audio File (MP3, WAV, M4A, OGG, WebM)</strong>
+        <small style="color:var(--muted);">Processed 100% locally in your browser. Files never leave your computer.</small>
+        <input type="file" id="audioFile" accept="audio/*,video/webm,video/mp4" style="display:none;" />
+      </label>
+
+      <div class="controls">
+        <label class="field">
+          <span>Silence Threshold: <b id="valThresh">-36</b> dB</span>
+          <input type="range" id="thresh" min="-55" max="-15" value="-36" />
+        </label>
+        <label class="field">
+          <span>Min Pause to Cut: <b id="valMinGap">0.45</b> s</span>
+          <input type="range" id="minGap" min="0.15" max="1.5" step="0.05" value="0.45" />
+        </label>
+        <label class="field">
+          <span>Padding Kept Around Speech: <b id="valPad">0.08</b> s</span>
+          <input type="range" id="keepPad" min="0.02" max="0.25" step="0.01" value="0.08" />
+        </label>
+        <label class="field" style="align-content:center;">
+          <span style="display:flex; align-items:center; gap:0.5rem; color:var(--text);">
+            <input type="checkbox" id="voicePolish" checked style="inline-size:auto;" />
+            Normalize &amp; Voice Polish
+          </span>
+          <small style="color:var(--muted); font-weight:500;">Boosts quiet speech cleanly to studio level</small>
+        </label>
+      </div>
+    </section>
+
+    <section class="card" id="resultCard" style="display:none;">
+      <div class="kpis">
+        <div class="kpi"><small>Original Length</small><strong id="statOrig">0.0s</strong></div>
+        <div class="kpi"><small>Trimmed Length</small><strong id="statNew" style="color:var(--brand);">0.0s</strong></div>
+        <div class="kpi"><small>Dead Air Cut</small><strong id="statSaved" style="color:#f59e0b;">0%</strong></div>
+        <div class="kpi"><small>Kept Speech Clips</small><strong id="statClips">0</strong></div>
+      </div>
+
+      <canvas id="wave" width="1040" height="170"></canvas>
+      <small style="color:var(--muted);">Green = kept speech · Red = silences removed automatically.</small>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75rem;">
+        <button type="button" class="btn btn-primary" id="btnProcess">Process &amp; Export Clean WAV</button>
+        <audio id="audioPreview" controls style="flex:1; min-inline-size:240px;"></audio>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="proDialog">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-block-end:0.75rem;">
+      <h3 style="margin:0;">Unlock PauseCut Pro</h3>
+      <button type="button" class="btn" id="btnClosePro">✕</button>
+    </div>
+    <p style="margin:0 0 0.85rem; color:var(--muted); font-size:0.88rem;">One-time Gumroad license — unlimited audio length exports (Free: up to 3 minutes) &amp; studio voice polish.</p>
+    <div style="display:grid; gap:0.65rem;">
+      <a class="btn btn-pro" href="https://alpovic.gumroad.com/l/pausecut" target="_blank" rel="noopener">Get PauseCut Pro on Gumroad →</a>
+      <input id="licenseInput" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" />
+      <button type="button" class="btn btn-primary" id="btnActivate">Activate License</button>
+      <small id="licenseMsg" style="color:var(--muted);"></small>
+    </div>
+  </dialog>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let audioBuffer = null;
+    let segments = [];
+    let isPro = Boolean(localStorage.getItem("pausecut_pro_v1"));
+
+    function analyze() {
+      if (!audioBuffer) return;
+      const sr = audioBuffer.sampleRate;
+      const data = audioBuffer.getChannelData(0);
+      const db = Number($("thresh").value);
+      const ampThresh = Math.pow(10, db / 20);
+      const minGapSamples = Math.round(Number($("minGap").value) * sr);
+      const padSamples = Math.round(Number($("keepPad").value) * sr);
+      const win = Math.max(128, Math.round(sr * 0.02));
+
+      const speechFlags = [];
+      for (let i = 0; i < data.length; i += win) {
+        let sum = 0;
+        const end = Math.min(data.length, i + win);
+        for (let j = i; j < end; j++) sum += data[j] * data[j];
+        const rms = Math.sqrt(sum / (end - i));
+        speechFlags.push(rms >= ampThresh);
+      }
+
+      // Build raw speech segments and merge short silences
+      const raw = [];
+      let inSpeech = false, start = 0;
+      speechFlags.forEach((isS, idx) => {
+        if (isS && !inSpeech) { inSpeech = true; start = idx * win; }
+        else if (!isS && inSpeech) { inSpeech = false; raw.push([start, idx * win]); }
+      });
+      if (inSpeech) raw.push([start, data.length]);
+
+      segments = [];
+      for (const [s, e] of raw) {
+        const ps = Math.max(0, s - padSamples);
+        const pe = Math.min(data.length, e + padSamples);
+        if (segments.length && ps - segments[segments.length - 1][1] < minGapSamples) {
+          segments[segments.length - 1][1] = pe;
+        } else {
+          segments.push([ps, pe]);
+        }
+      }
+
+      const origSec = audioBuffer.duration;
+      const keptSamples = segments.reduce((acc, [s, e]) => acc + (e - s), 0);
+      const newSec = keptSamples / sr;
+      const pct = origSec > 0 ? Math.max(0, (1 - newSec / origSec) * 100) : 0;
+
+      $("resultCard").style.display = "grid";
+      $("statOrig").textContent = `${origSec.toFixed(1)}s`;
+      $("statNew").textContent = `${newSec.toFixed(1)}s`;
+      $("statSaved").textContent = `${pct.toFixed(0)}%`;
+      $("statClips").textContent = String(segments.length);
+
+      drawWave(data);
+    }
+
+    function drawWave(data) {
+      const c = $("wave");
+      const ctx = c.getContext("2d");
+      const w = c.width, h = c.height;
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, w, h);
+
+      // Highlight kept vs cut regions
+      ctx.fillStyle = "rgba(239, 68, 68, 0.22)";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(16, 185, 129, 0.22)";
+      segments.forEach(([s, e]) => {
+        const x1 = (s / data.length) * w;
+        const x2 = (e / data.length) * w;
+        ctx.fillRect(x1, 0, Math.max(1, x2 - x1), h);
+      });
+
+      const step = Math.ceil(data.length / w);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let x = 0; x < w; x++) {
+        let min = 1, max = -1;
+        const base = x * step;
+        for (let j = 0; j < step && base + j < data.length; j += Math.max(1, Math.floor(step / 12))) {
+          const v = data[base + j];
+          if (v < min) min = v;
+          if (v > max) max = v;
+        }
+        ctx.moveTo(x, (1 + min) * h / 2);
+        ctx.lineTo(x, (1 + max) * h / 2);
+      }
+      ctx.stroke();
+    }
+
+    function encodeWav(channels, sr) {
+      const numCh = channels.length;
+      const len = channels[0].length;
+      const buf = new ArrayBuffer(44 + len * numCh * 2);
+      const view = new DataView(buf);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + len * numCh * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numCh, true);
+      view.setUint32(24, sr, true);
+      view.setUint32(28, sr * numCh * 2, true);
+      view.setUint16(32, numCh * 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, len * numCh * 2, true);
+
+      let offset = 44;
+      for (let i = 0; i < len; i++) {
+        for (let ch = 0; ch < numCh; ch++) {
+          let s = Math.max(-1, Math.min(1, channels[ch][i]));
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+          offset += 2;
+        }
+      }
+      return new Blob([buf], { type: "audio/wav" });
+    }
+
+    $("audioFile").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const actx = new (window.AudioContext || window.webkitAudioContext)();
+      const arr = await file.arrayBuffer();
+      audioBuffer = await actx.decodeAudioData(arr);
+      analyze();
+    });
+
+    ["thresh", "minGap", "keepPad"].forEach((id) => {
+      $(id).addEventListener("input", () => {
+        $("valThresh").textContent = $("thresh").value;
+        $("valMinGap").textContent = $("minGap").value;
+        $("valPad").textContent = $("keepPad").value;
+        analyze();
+      });
+    });
+
+    $("btnProcess").addEventListener("click", () => {
+      if (!audioBuffer || !segments.length) return;
+      if (!isPro && audioBuffer.duration > 180) {
+        $("proDialog").showModal();
+        return;
+      }
+      const numCh = audioBuffer.numberOfChannels;
+      const totalLen = segments.reduce((acc, [s, e]) => acc + (e - s), 0);
+      const outChannels = Array.from({ length: numCh }, () => new Float32Array(totalLen));
+      const fade = Math.min(200, Math.round(audioBuffer.sampleRate * 0.005));
+
+      for (let ch = 0; ch < numCh; ch++) {
+        const src = audioBuffer.getChannelData(ch);
+        const dst = outChannels[ch];
+        let pos = 0;
+        for (const [s, e] of segments) {
+          const segLen = e - s;
+          for (let i = 0; i < segLen; i++) {
+            let v = src[s + i];
+            if (i < fade) v *= i / fade;
+            else if (i > segLen - fade) v *= (segLen - i) / fade;
+            dst[pos++] = v;
+          }
+        }
+        if ($("voicePolish").checked) {
+          let peak = 0.0001;
+          for (let i = 0; i < dst.length; i++) peak = Math.max(peak, Math.abs(dst[i]));
+          const gain = Math.min(3.5, 0.92 / peak);
+          for (let i = 0; i < dst.length; i++) dst[i] = Math.tanh(dst[i] * gain * 1.05);
+        }
+      }
+
+      const wav = encodeWav(outChannels, audioBuffer.sampleRate);
+      const url = URL.createObjectURL(wav);
+      $("audioPreview").src = url;
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pausecut-polished.wav";
+      a.click();
+    });
+
+    $("btnPro").addEventListener("click", () => $("proDialog").showModal());
+    $("btnClosePro").addEventListener("click", () => $("proDialog").close());
+    $("btnActivate").addEventListener("click", () => {
+      const k = $("licenseInput").value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}$/.test(k)) {
+        $("licenseMsg").textContent = "Format: XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX";
+        return;
+      }
+      localStorage.setItem("pausecut_pro_v1", k);
+      isPro = true;
+      $("btnPro").textContent = "✓ Pro Active";
+      $("proDialog").close();
+    });
+    if (isPro) $("btnPro").textContent = "✓ Pro Active";
+  </script>
+</body>
+</html>

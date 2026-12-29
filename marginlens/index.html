@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>MarginLens Web — Seller Profit, Offsite Ads &amp; CSV Loss Auditor</title>
+  <meta name="description" content="Calculate true e-commerce net profit, simulate Etsy/Amazon/Shopify/Trendyol fees and offsite ads shock, and audit bulk CSV order exports 100% locally." />
+  <style>
+    :root {
+      --bg-light: #f1f5f9; --bg-dark: #090e1a;
+      --surface-light: #ffffff; --surface-dark: #111827;
+      --surface-2-light: #f8fafc; --surface-2-dark: #1e293b;
+      --text-light: #0f172a; --text-dark: #f1f5f9;
+      --muted-light: #475569; --muted-dark: #94a3b8;
+      --border-light: #dbe3ee; --border-dark: #263244;
+      --brand: #059669; --brand-dark: #047857;
+      --danger: #dc2626; --warn: #d97706;
+      --bg: var(--bg-light); --surface: var(--surface-light); --surface-2: var(--surface-2-light);
+      --text: var(--text-light); --muted: var(--muted-light); --border: var(--border-light);
+      color-scheme: light dark; accent-color: var(--brand);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: var(--bg-dark); --surface: var(--surface-dark); --surface-2: var(--surface-2-dark); --text: var(--text-dark); --muted: var(--muted-dark); --border: var(--border-dark); }
+    }
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-block-size: 100dvb; line-height: 1.45; }
+    a { color: inherit; text-decoration: none; }
+    .topbar {
+      position: sticky; inset-block-start: 0; z-index: 20;
+      background: var(--surface); border-block-end: 1px solid var(--border);
+      padding: 0.75rem 1.25rem; display: flex; flex-wrap: wrap; align-items: safe center; justify-content: space-between; gap: 0.75rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; }
+    .mark { inline-size: 34px; block-size: 34px; border-radius: 9px; background: linear-gradient(135deg, #059669, #065f46); color: #fff; display: grid; place-items: center; font-weight: 900; }
+    .pill { font-size: 0.74rem; font-weight: 700; padding: 0.22rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, #10b981 15%, transparent); color: light-dark(#047857, #34d399); }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; font-size: 0.84rem; padding: 0.5rem 0.9rem; border-radius: 9px; cursor: pointer; }
+    .btn:hover { border-color: var(--brand); }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn-pro { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: transparent; color: #fff; }
+    .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 2px; gap: 2px; }
+    .seg button { border: 0; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.78rem; padding: 0.3rem 0.65rem; border-radius: 7px; cursor: pointer; }
+    .seg button.active { background: var(--brand); color: #fff; }
+
+    .container { max-inline-size: 1240px; margin-inline: auto; padding: 1.25rem; display: grid; gap: 1.25rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .tab-btn { border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-weight: 700; padding: 0.55rem 1rem; border-radius: 10px; cursor: pointer; }
+    .tab-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+    .split { display: grid; grid-template-columns: minmax(320px, 460px) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+    @media (max-width: 920px) { .split { grid-template-columns: 1fr; } }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; display: grid; gap: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    label.field { display: grid; gap: 0.25rem; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+    input, select { inline-size: 100%; font: inherit; font-size: 0.9rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.65rem; }
+    .presets { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .preset { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 0.78rem; font-weight: 700; padding: 0.32rem 0.65rem; border-radius: 999px; cursor: pointer; }
+    .preset.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 0.85rem; }
+    .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+    .kpi small { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi strong { display: block; font-size: 1.5rem; margin-block-start: 0.2rem; font-variant-numeric: tabular-nums; }
+    .kpi.good strong { color: var(--brand); }
+    .kpi.bad strong { color: var(--danger); }
+    .kpi.warn strong { color: var(--warn); }
+
+    .bar-wrap { display: grid; gap: 0.55rem; }
+    .stacked-bar { display: flex; block-size: 22px; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
+    .bar-seg { transition: inline-size 180ms ease; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.85rem; font-size: 0.82rem; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .dot { inline-size: 10px; block-size: 10px; border-radius: 50%; display: inline-block; }
+
+    .shock-box { background: color-mix(in srgb, #f59e0b 10%, var(--surface-2)); border: 1px solid color-mix(in srgb, #f59e0b 35%, var(--border)); border-radius: 12px; padding: 1rem; display: grid; gap: 0.45rem; }
+    .breakdown { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .breakdown td, .breakdown th { padding: 0.55rem 0.65rem; border-block-end: 1px solid var(--border); text-align: start; }
+    .breakdown .num { text-align: end; font-variant-numeric: tabular-nums; }
+    .loss-row { background: color-mix(in srgb, #dc2626 10%, transparent); }
+
+    .dropzone {
+      border: 2px dashed var(--border); border-radius: 14px; padding: 2rem; text-align: center;
+      background: var(--surface-2); cursor: pointer; display: grid; gap: 0.5rem; place-items: center;
+    }
+    .dropzone:hover { border-color: var(--brand); }
+    dialog { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); padding: 1.4rem; inline-size: min(440px, 100% - 2rem); }
+    dialog::backdrop { background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(4px); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">ML</div>
+      <span>MarginLens Web</span>
+      <span class="pill" data-i18n="local">100% Local · Free Calculator</span>
+    </div>
+    <div class="actions">
+      <a class="btn" href="../">← Alpovic Studio</a>
+      <div class="seg">
+        <button type="button" class="active" data-lang="en">EN</button>
+        <button type="button" data-lang="tr">TR</button>
+      </div>
+      <button type="button" class="btn btn-pro" id="btnPro">★ Pro</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="calc" data-i18n="tab_calc">Profit &amp; Offsite Ads Simulator</button>
+      <button type="button" class="tab-btn" data-tab="csv" data-i18n="tab_csv">Bulk CSV Loss Auditor</button>
+    </div>
+
+    <!-- Calculator Tab -->
+    <section id="tabCalc" class="split">
+      <div class="card">
+        <div>
+          <small style="font-weight:800; color:var(--muted); text-transform:uppercase;" data-i18n="preset_lbl">Marketplace Preset</small>
+          <div class="presets" id="presets" style="margin-block-start:0.45rem;">
+            <button type="button" class="preset active" data-preset="etsy">Etsy</button>
+            <button type="button" class="preset" data-preset="amazon">Amazon FBA</button>
+            <button type="button" class="preset" data-preset="shopify">Shopify</button>
+            <button type="button" class="preset" data-preset="trendyol">Trendyol (TR)</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <label class="field"><span data-i18n="lbl_curr">Currency</span>
+            <select id="currency">
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="TRY">TRY (₺)</option>
+              <option value="GBP">GBP (£)</option>
+            </select>
+          </label>
+          <label class="field"><span data-i18n="lbl_price">Selling Price</span>
+            <input type="number" id="salePrice" value="39.00" step="0.5" min="0" />
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label class="field"><span data-i18n="lbl_ship_chg">Shipping Charged to Buyer</span>
+            <input type="number" id="shipCharged" value="5.00" step="0.5" min="0" />
+          </label>
+          <label class="field"><span data-i18n="lbl_cogs">Product Cost (COGS)</span>
+            <input type="number" id="cogs" value="11.50" step="0.5" min="0" />
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label class="field"><span data-i18n="lbl_ship_cost">Your Shipping + Packaging</span>
+            <input type="number" id="shipCost" value="6.50" step="0.5" min="0" />
+          </label>
+          <label class="field"><span data-i18n="lbl_comm">Marketplace Commission (%)</span>
+            <input type="number" id="commPct" value="6.5" step="0.1" min="0" />
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label class="field"><span data-i18n="lbl_pay_pct">Payment Fee (%)</span>
+            <input type="number" id="payPct" value="3.0" step="0.1" min="0" />
+          </label>
+          <label class="field"><span data-i18n="lbl_fixed">Fixed / Listing Fee</span>
+            <input type="number" id="fixedFee" value="0.45" step="0.05" min="0" />
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label class="field"><span data-i18n="lbl_ads">Ad Spend / ACOS (%)</span>
+            <input type="number" id="adsPct" value="10" step="0.5" min="0" />
+          </label>
+          <label class="field"><span data-i18n="lbl_offsite">Offsite Ads Shock (%)</span>
+            <input type="number" id="offsitePct" value="15" step="1" min="0" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="kpis">
+          <div class="kpi" id="kpiProfitBox">
+            <small data-i18n="kpi_profit">True Net Profit</small>
+            <strong id="outProfit">$0.00</strong>
+          </div>
+          <div class="kpi" id="kpiMarginBox">
+            <small data-i18n="kpi_margin">Net Margin</small>
+            <strong id="outMargin">0%</strong>
+          </div>
+          <div class="kpi">
+            <small data-i18n="kpi_fees">Total Fees &amp; Ads</small>
+            <strong id="outFees">$0.00</strong>
+          </div>
+          <div class="kpi">
+            <small data-i18n="kpi_breakeven">Break-Even Price</small>
+            <strong id="outBreakeven">$0.00</strong>
+          </div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="stacked-bar" id="stackedBar"></div>
+          <div class="legend">
+            <span><i class="dot" style="background:#059669"></i><b data-i18n="leg_profit">Net Profit</b></span>
+            <span><i class="dot" style="background:#3b82f6"></i><b data-i18n="leg_cogs">COGS + Ship</b></span>
+            <span><i class="dot" style="background:#f59e0b"></i><b data-i18n="leg_fees">Platform Fees</b></span>
+            <span><i class="dot" style="background:#ef4444"></i><b data-i18n="leg_ads">Ad Spend</b></span>
+          </div>
+        </div>
+
+        <div class="shock-box">
+          <strong data-i18n="shock_title">⚠ Offsite Ads Shock Simulation</strong>
+          <div id="shockText" style="font-size:0.9rem;"></div>
+        </div>
+
+        <table class="breakdown">
+          <thead>
+            <tr><th data-i18n="th_line">Cost Breakdown</th><th class="num" data-i18n="th_val">Amount</th></tr>
+          </thead>
+          <tbody id="breakdownBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CSV Auditor Tab -->
+    <section id="tabCsv" class="card" style="display:none;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+        <div>
+          <h2 style="margin:0; font-size:1.25rem;" data-i18n="csv_title">Bulk CSV SKU Loss Auditor</h2>
+          <p style="margin:0.25rem 0 0; color:var(--muted); font-size:0.88rem;" data-i18n="csv_sub">Upload a CSV with columns: <code>sku, revenue, cogs, shipping, fees, ads</code> — scans 100% locally in your browser.</p>
+        </div>
+        <button type="button" class="btn" id="btnSampleCsv" data-i18n="btn_sample">Load Sample Orders CSV</button>
+      </div>
+
+      <label class="dropzone" for="csvFile">
+        <strong data-i18n="csv_drop">Click or Drop CSV File Here</strong>
+        <small style="color:var(--muted);" data-i18n="csv_note">Free: audits up to 15 rows · Pro: unlimited rows + flagged CSV export</small>
+        <input type="file" id="csvFile" accept=".csv,text/csv" style="display:none;" />
+      </label>
+
+      <div class="kpis" id="csvKpis" style="display:none;">
+        <div class="kpi"><small>Total Revenue</small><strong id="csvRev">$0</strong></div>
+        <div class="kpi good"><small>Net Profit</small><strong id="csvNet">$0</strong></div>
+        <div class="kpi bad"><small>Loss-Making SKUs</small><strong id="csvLossCount">0</strong></div>
+        <div class="kpi warn"><small>Cash Leaked on Losses</small><strong id="csvLeaked">$0</strong></div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="breakdown" id="csvTable" style="display:none;">
+          <thead>
+            <tr><th>SKU / Product</th><th class="num">Revenue</th><th class="num">Total Cost</th><th class="num">Net Profit</th><th class="num">Margin</th><th>Status</th></tr>
+          </thead>
+          <tbody id="csvBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="proDialog">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-block-end:0.75rem;">
+      <h3 style="margin:0;">Unlock MarginLens Pro</h3>
+      <button type="button" class="btn" id="btnClosePro">✕</button>
+    </div>
+    <p style="margin:0 0 0.85rem; color:var(--muted); font-size:0.88rem;">One-time Gumroad license — unlimited CSV rows, multi-marketplace presets &amp; flagged loss export. Zero monthly fees.</p>
+    <div style="display:grid; gap:0.65rem;">
+      <a class="btn btn-pro" href="https://alpovic.gumroad.com/l/marginlens" target="_blank" rel="noopener">Get MarginLens Pro on Gumroad →</a>
+      <input id="licenseInput" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" />
+      <button type="button" class="btn btn-primary" id="btnActivate">Activate License</button>
+      <small id="licenseMsg" style="color:var(--muted);"></small>
+    </div>
+  </dialog>
+
+  <script>
+    const SYMBOLS = { USD: "$", EUR: "€", TRY: "₺", GBP: "£" };
+    const PRESETS = {
+      etsy:     { currency: "USD", salePrice: 39, shipCharged: 5, cogs: 11.5, shipCost: 6.5, commPct: 6.5, payPct: 3.0, fixedFee: 0.45, adsPct: 10, offsitePct: 15 },
+      amazon:   { currency: "USD", salePrice: 44.99, shipCharged: 0, cogs: 10, shipCost: 6.2, commPct: 15, payPct: 0, fixedFee: 0, adsPct: 15, offsitePct: 0 },
+      shopify:  { currency: "USD", salePrice: 59, shipCharged: 6, cogs: 15, shipCost: 7, commPct: 0, payPct: 2.9, fixedFee: 0.30, adsPct: 20, offsitePct: 0 },
+      trendyol: { currency: "TRY", salePrice: 699, shipCharged: 0, cogs: 210, shipCost: 85, commPct: 21.5, payPct: 0, fixedFee: 10, adsPct: 8, offsitePct: 0 }
+    };
+    const I18N = {
+      en: {
+        local: "100% Local · Free Calculator", tab_calc: "Profit & Offsite Ads Simulator", tab_csv: "Bulk CSV Loss Auditor",
+        preset_lbl: "Marketplace Preset", lbl_curr: "Currency", lbl_price: "Selling Price", lbl_ship_chg: "Shipping Charged to Buyer",
+        lbl_cogs: "Product Cost (COGS)", lbl_ship_cost: "Your Shipping + Packaging", lbl_comm: "Marketplace Commission (%)",
+        lbl_pay_pct: "Payment Fee (%)", lbl_fixed: "Fixed / Listing Fee", lbl_ads: "Ad Spend / ACOS (%)", lbl_offsite: "Offsite Ads Shock (%)",
+        kpi_profit: "True Net Profit", kpi_margin: "Net Margin", kpi_fees: "Total Fees & Ads", kpi_breakeven: "Break-Even Price",
+        leg_profit: "Net Profit", leg_cogs: "COGS + Ship", leg_fees: "Platform Fees", leg_ads: "Ad Spend",
+        shock_title: "⚠ Offsite Ads Shock Simulation", th_line: "Cost Breakdown", th_val: "Amount",
+        csv_title: "Bulk CSV SKU Loss Auditor", csv_drop: "Click or Drop CSV File Here", btn_sample: "Load Sample Orders CSV"
+      },
+      tr: {
+        local: "%100 Yerel · Ücretsiz Hesaplayıcı", tab_calc: "Kâr & Reklam Simülatörü", tab_csv: "Toplu CSV Zarar Denetçisi",
+        preset_lbl: "Pazaryeri Hazır Ayarı", lbl_curr: "Para Birimi", lbl_price: "Satış Fiyatı", lbl_ship_chg: "Alıcıdan Alınan Kargo",
+        lbl_cogs: "Ürün Maliyeti (COGS)", lbl_ship_cost: "Kargo + Paketleme Maliyetin", lbl_comm: "Pazaryeri Komisyonu (%)",
+        lbl_pay_pct: "Ödeme Kesintisi (%)", lbl_fixed: "Sabit / Listeleme Ücreti", lbl_ads: "Reklam Harcaması (%)", lbl_offsite: "Ekstra Offsite Reklam Şoku (%)",
+        kpi_profit: "Gerçek Net Kâr", kpi_margin: "Net Kâr Marjı", kpi_fees: "Toplam Komisyon & Reklam", kpi_breakeven: "Başabaş Satış Fiyatı",
+        leg_profit: "Net Kâr", leg_cogs: "Maliyet + Kargo", leg_fees: "Komisyonlar", leg_ads: "Reklam",
+        shock_title: "⚠ Ekstra Reklam / Komisyon Şoku Simülasyonu", th_line: "Maliyet Dağılımı", th_val: "Tutar",
+        csv_title: "Toplu CSV Zarar Denetçisi", csv_drop: "CSV Dosyasını Seç veya Sürükle", btn_sample: "Örnek Sipariş CSV Yükle"
+      }
+    };
+
+    let lang = "en";
+    let isPro = Boolean(localStorage.getItem("marginlens_pro_v1"));
+    const $ = (id) => document.getElementById(id);
+    const num = (id) => Math.max(0, Number($(id).value) || 0);
+    function fmt(v, c = $("currency").value) {
+      const s = SYMBOLS[c] || "$";
+      const f = Number(v).toLocaleString(lang === "tr" ? "tr-TR" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return c === "TRY" ? `${f} ${s}` : `${s}${f}`;
+    }
+
+    function recalc() {
+      const sale = num("salePrice"), shipChg = num("shipCharged"), revenue = sale + shipChg;
+      const cogs = num("cogs"), shipCost = num("shipCost");
+      const comm = revenue * (num("commPct") / 100);
+      const pay = revenue * (num("payPct") / 100);
+      const fixed = num("fixedFee");
+      const ads = revenue * (num("adsPct") / 100);
+      const feesOnly = comm + pay + fixed;
+      const totalCost = cogs + shipCost + feesOnly + ads;
+      const profit = revenue - totalCost;
+      const margin = revenue > 0 ? (profit / revenue) * 100 : 0;
+
+      const varRate = (num("commPct") + num("payPct") + num("adsPct")) / 100;
+      const breakeven = varRate < 0.99 ? Math.max(0, ((cogs + shipCost + fixed) / (1 - varRate)) - shipChg) : 0;
+
+      $("outProfit").textContent = fmt(profit);
+      $("outMargin").textContent = `${margin.toFixed(1)}%`;
+      $("outFees").textContent = fmt(feesOnly + ads);
+      $("outBreakeven").textContent = fmt(breakeven);
+      $("kpiProfitBox").className = `kpi ${profit > 0 ? "good" : "bad"}`;
+      $("kpiMarginBox").className = `kpi ${margin >= 20 ? "good" : margin > 0 ? "warn" : "bad"}`;
+
+      const denom = Math.max(revenue, totalCost, 0.01);
+      const pProfit = Math.max(0, profit) / denom * 100;
+      const pCogs = (cogs + shipCost) / denom * 100;
+      const pFees = feesOnly / denom * 100;
+      const pAds = ads / denom * 100;
+      $("stackedBar").innerHTML = `
+        <div class="bar-seg" style="inline-size:${pProfit}%; background:#059669"></div>
+        <div class="bar-seg" style="inline-size:${pCogs}%; background:#3b82f6"></div>
+        <div class="bar-seg" style="inline-size:${pFees}%; background:#f59e0b"></div>
+        <div class="bar-seg" style="inline-size:${pAds}%; background:#ef4444"></div>
+      `;
+
+      const shockRate = num("offsitePct");
+      const shockFee = revenue * (shockRate / 100);
+      const shockProfit = profit - shockFee;
+      $("shockText").innerHTML = lang === "tr"
+        ? `Bu sipariş <b>%${shockRate}</b> ekstra offsite reklam kesintisine denk gelirse (<b>-${fmt(shockFee)}</b>), net kârın <b style="color:${shockProfit >= 0 ? '#059669' : '#dc2626'}">${fmt(shockProfit)}</b> olur!`
+        : `If this order triggers a <b>${shockRate}%</b> Offsite Ads fee (<b>-${fmt(shockFee)}</b>), your true net profit drops to <b style="color:${shockProfit >= 0 ? '#059669' : '#dc2626'}">${fmt(shockProfit)}</b>.`;
+
+      const rows = [
+        [lang === "tr" ? "Toplam Gelir (Ürün + Kargo)" : "Gross Revenue (Item + Shipping)", fmt(revenue)],
+        [lang === "tr" ? "Ürün + Kargo Maliyeti" : "Product COGS + Shipping Cost", `-${fmt(cogs + shipCost)}`],
+        [lang === "tr" ? "Pazaryeri Komisyonu" : "Marketplace Commission", `-${fmt(comm)}`],
+        [lang === "tr" ? "Ödeme + Sabit Ücretler" : "Payment + Fixed Fees", `-${fmt(pay + fixed)}`],
+        [lang === "tr" ? "Reklam Harcaması" : "Ad Spend", `-${fmt(ads)}`],
+        [`<b>${lang === "tr" ? "Net Kâr" : "True Net Profit"}</b>`, `<b>${fmt(profit)}</b>`]
+      ];
+      $("breakdownBody").innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join("");
+    }
+
+    function parseAndAuditCsv(text) {
+      const lines = text.trim().split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return;
+      const limit = isPro ? lines.length - 1 : Math.min(15, lines.length - 1);
+      let totRev = 0, totNet = 0, lossCount = 0, leaked = 0;
+      const rows = [];
+      for (let i = 1; i <= limit; i++) {
+        const cols = lines[i].split(",").map((s) => s.trim());
+        const sku = cols[0] || `SKU-${i}`;
+        const rev = Number(cols[1]) || 0;
+        const cogs = Number(cols[2]) || 0;
+        const ship = Number(cols[3]) || 0;
+        const fees = Number(cols[4]) || 0;
+        const ads = Number(cols[5]) || 0;
+        const cost = cogs + ship + fees + ads;
+        const net = rev - cost;
+        const m = rev > 0 ? (net / rev) * 100 : 0;
+        totRev += rev; totNet += net;
+        if (net < 0) { lossCount++; leaked += Math.abs(net); }
+        rows.push({ sku, rev, cost, net, m });
+      }
+      $("csvKpis").style.display = "grid";
+      $("csvTable").style.display = "table";
+      $("csvRev").textContent = fmt(totRev);
+      $("csvNet").textContent = fmt(totNet);
+      $("csvLossCount").textContent = String(lossCount);
+      $("csvLeaked").textContent = fmt(leaked);
+      $("csvBody").innerHTML = rows.map((r) => `
+        <tr class="${r.net < 0 ? "loss-row" : ""}">
+          <td><b>${r.sku.replace(/</g, "&lt;")}</b></td>
+          <td class="num">${fmt(r.rev)}</td>
+          <td class="num">${fmt(r.cost)}</td>
+          <td class="num" style="color:${r.net >= 0 ? '#059669' : '#dc2626'}; font-weight:800;">${fmt(r.net)}</td>
+          <td class="num">${r.m.toFixed(1)}%</td>
+          <td>${r.net < 0 ? "🔴 LOSS" : r.m < 15 ? "🟡 THIN" : "🟢 HEALTHY"}</td>
+        </tr>
+      `).join("");
+    }
+
+    ["currency","salePrice","shipCharged","cogs","shipCost","commPct","payPct","fixedFee","adsPct","offsitePct"].forEach((id) => $(id).addEventListener("input", recalc));
+    $("presets").addEventListener("click", (e) => {
+      const btn = e.target.closest(".preset");
+      if (!btn) return;
+      const p = PRESETS[btn.dataset.preset];
+      Object.entries(p).forEach(([k, v]) => $(k).value = v);
+      document.querySelectorAll(".preset").forEach((b) => b.classList.toggle("active", b === btn));
+      recalc();
+    });
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        $("tabCalc").style.display = btn.dataset.tab === "calc" ? "grid" : "none";
+        $("tabCsv").style.display = btn.dataset.tab === "csv" ? "grid" : "none";
+      });
+    });
+    document.querySelectorAll("[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        lang = btn.dataset.lang;
+        document.querySelectorAll("[data-lang]").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll("[data-i18n]").forEach((el) => { const k = el.dataset.i18n; if (I18N[lang][k]) el.textContent = I18N[lang][k]; });
+        recalc();
+      });
+    });
+    $("csvFile").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => parseAndAuditCsv(String(r.result));
+      r.readAsText(f);
+    });
+    $("btnSampleCsv").addEventListener("click", () => {
+      parseAndAuditCsv(`sku,revenue,cogs,shipping,fees,ads
+MUG-CUSTOM-01,28.00,9.50,7.50,4.20,9.80
+TSHIRT-BLK-L,34.00,11.00,5.00,3.80,4.50
+HOODIE-PREM-M,64.00,22.00,8.00,6.40,7.00
+STICKER-PACK,12.00,2.50,4.80,2.10,4.90
+TOTE-LINEN-02,42.00,12.00,5.50,4.10,3.20`);
+    });
+    $("btnPro").addEventListener("click", () => $("proDialog").showModal());
+    $("btnClosePro").addEventListener("click", () => $("proDialog").close());
+    $("btnActivate").addEventListener("click", () => {
+      const k = $("licenseInput").value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}$/.test(k)) {
+        $("licenseMsg").textContent = "Format: XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX";
+        return;
+      }
+      localStorage.setItem("marginlens_pro_v1", k);
+      isPro = true;
+      $("btnPro").textContent = "✓ Pro Active";
+      $("proDialog").close();
+    });
+    if (isPro) $("btnPro").textContent = "✓ Pro Active";
+    recalc();
+  </script>
+</body>
+</html>

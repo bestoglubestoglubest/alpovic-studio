@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>BrandQR Web — Forever-Static Branded Logo &amp; Bulk CSV QR Studio</title>
+  <meta name="description" content="Create forever-static QR codes with custom brand colors, centered logo, high-res PNG/SVG export, and bulk CSV generation — 100% locally in your browser." />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-light: #f1f5f9; --bg-dark: #090e1a;
+      --surface-light: #ffffff; --surface-dark: #111827;
+      --surface-2-light: #f8fafc; --surface-2-dark: #1e293b;
+      --text-light: #0f172a; --text-dark: #f1f5f9;
+      --muted-light: #475569; --muted-dark: #94a3b8;
+      --border-light: #dbe3ee; --border-dark: #263244;
+      --brand: #4f46e5;
+      --bg: var(--bg-light); --surface: var(--surface-light); --surface-2: var(--surface-2-light);
+      --text: var(--text-light); --muted: var(--muted-light); --border: var(--border-light);
+      color-scheme: light dark; accent-color: var(--brand);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: var(--bg-dark); --surface: var(--surface-dark); --surface-2: var(--surface-2-dark); --text: var(--text-dark); --muted: var(--muted-dark); --border: var(--border-dark); }
+    }
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-block-size: 100dvb; }
+    a { color: inherit; text-decoration: none; }
+    .topbar {
+      position: sticky; inset-block-start: 0; z-index: 20;
+      background: var(--surface); border-block-end: 1px solid var(--border);
+      padding: 0.75rem 1.25rem; display: flex; flex-wrap: wrap; align-items: safe center; justify-content: space-between; gap: 0.75rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; }
+    .mark { inline-size: 34px; block-size: 34px; border-radius: 9px; background: linear-gradient(135deg, #3730a3, #4f46e5); color: #fff; display: grid; place-items: center; font-weight: 900; }
+    .pill { font-size: 0.74rem; font-weight: 700; padding: 0.22rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, #10b981 15%, transparent); color: light-dark(#047857, #34d399); }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; font-size: 0.84rem; padding: 0.52rem 0.9rem; border-radius: 9px; cursor: pointer; }
+    .btn:hover { border-color: var(--brand); }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn-pro { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: transparent; color: #fff; }
+
+    .container { max-inline-size: 1180px; margin-inline: auto; padding: 1.25rem; display: grid; grid-template-columns: minmax(320px, 470px) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; display: grid; gap: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    label.field { display: grid; gap: 0.28rem; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+    input, select, textarea { inline-size: 100%; font: inherit; font-size: 0.9rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.52rem 0.65rem; }
+    input[type="color"] { block-size: 40px; padding: 0.2rem; cursor: pointer; }
+
+    .preview-box { display: grid; place-items: center; gap: 1rem; padding: 1.5rem; background: var(--surface-2); border-radius: 12px; border: 1px solid var(--border); }
+    canvas#qrCanvas { max-inline-size: 100%; block-size: auto; border-radius: 14px; box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14); background: #fff; }
+    .bulk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.85rem; }
+    .bulk-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem; text-align: center; display: grid; gap: 0.45rem; }
+    .bulk-item img { inline-size: 100%; block-size: auto; border-radius: 6px; background: #fff; }
+    .bulk-item small { font-size: 0.75rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    dialog { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); padding: 1.4rem; inline-size: min(440px, 100% - 2rem); }
+    dialog::backdrop { background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(4px); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">QR</div>
+      <span>BrandQR Web</span>
+      <span class="pill">Forever Static · Never Expires</span>
+    </div>
+    <div class="actions">
+      <a class="btn" href="../">← Alpovic Studio</a>
+      <button type="button" class="btn btn-pro" id="btnPro">★ Pro</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <label class="field">
+        <span>URL, Text, Wi-Fi or vCard Content</span>
+        <textarea id="qrText" rows="3">https://bestoglubestoglubest.github.io/alpovic-studio/</textarea>
+      </label>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>QR Color (Foreground)</span>
+          <input type="color" id="fgColor" value="#1e1b4b" />
+        </label>
+        <label class="field">
+          <span>Background Color</span>
+          <input type="color" id="bgColor" value="#ffffff" />
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>Resolution (px)</span>
+          <select id="qrSize">
+            <option value="512">512 × 512 (Web)</option>
+            <option value="1024" selected>1024 × 1024 (Print HD)</option>
+            <option value="2048">2048 × 2048 (4K Poster)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Bottom Label (Optional)</span>
+          <input id="qrLabel" placeholder="Scan Me · alpovic.com" value="Scan Me" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Center Brand Logo (PNG / SVG — Optional)</span>
+        <input type="file" id="logoFile" accept="image/*" />
+      </label>
+
+      <div style="border-block-start:1px solid var(--border); padding-block-start:0.85rem; display:grid; gap:0.55rem;">
+        <strong style="font-size:0.86rem;">Bulk Batch Generator (1 line = <code>Label, URL</code>)</strong>
+        <textarea id="bulkInput" rows="4" placeholder="Menu, https://example.com/menu&#10;WiFi, https://example.com/wifi"></textarea>
+        <button type="button" class="btn" id="btnBulk">Generate Bulk QR Cards</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="preview-box">
+        <canvas id="qrCanvas" width="1024" height="1140"></canvas>
+        <div style="display:flex; flex-wrap:wrap; gap:0.6rem; justify-content:center;">
+          <button type="button" class="btn btn-primary" id="btnPng">Download High-Res PNG</button>
+          <button type="button" class="btn" id="btnSvg">Download Vector SVG</button>
+        </div>
+        <small style="color:var(--muted);">100% Static QR — zero redirect traps, works offline forever.</small>
+      </div>
+
+      <div id="bulkSection" style="display:none; gap:0.75rem;">
+        <strong style="font-size:0.9rem;">Bulk Generated QRs (Click any to download PNG)</strong>
+        <div class="bulk-grid" id="bulkGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="proDialog">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-block-end:0.75rem;">
+      <h3 style="margin:0;">Unlock BrandQR Pro</h3>
+      <button type="button" class="btn" id="btnClosePro">✕</button>
+    </div>
+    <p style="margin:0 0 0.85rem; color:var(--muted); font-size:0.88rem;">One-time Gumroad license — unlimited bulk CSV QR batches (Free: up to 5) &amp; ultra-HD 4K commercial exports.</p>
+    <div style="display:grid; gap:0.65rem;">
+      <a class="btn btn-pro" href="https://alpovic.gumroad.com/l/brandqr" target="_blank" rel="noopener">Get BrandQR Pro on Gumroad →</a>
+      <input id="licenseInput" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" />
+      <button type="button" class="btn btn-primary" id="btnActivate">Activate License</button>
+      <small id="licenseMsg" style="color:var(--muted);"></small>
+    </div>
+  </dialog>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let logoImg = null;
+    let isPro = Boolean(localStorage.getItem("brandqr_pro_v1"));
+
+    async function drawQrToCanvas(canvas, text, label, size, fg, bg) {
+      const hasLabel = Boolean(label && label.trim());
+      const extraH = hasLabel ? Math.round(size * 0.14) : 0;
+      canvas.width = size;
+      canvas.height = size + extraH;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const off = document.createElement("canvas");
+      await QRCode.toCanvas(off, text || "https://example.com", {
+        width: size,
+        margin: 2,
+        errorCorrectionLevel: "H",
+        color: { dark: fg, light: bg }
+      });
+      ctx.drawImage(off, 0, 0);
+
+      if (logoImg) {
+        const box = Math.round(size * 0.22);
+        const pad = Math.round(box * 0.14);
+        const x = Math.round((size - box) / 2);
+        const y = Math.round((size - box) / 2);
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.roundRect(x - pad, y - pad, box + pad * 2, box + pad * 2, Math.round(box * 0.18));
+        ctx.fill();
+        ctx.drawImage(logoImg, x, y, box, box);
+      }
+
+      if (hasLabel) {
+        ctx.fillStyle = fg;
+        ctx.font = `800 ${Math.round(size * 0.068)}px Inter, system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label.trim(), size / 2, size + extraH * 0.42);
+      }
+    }
+
+    async function renderMain() {
+      if (typeof QRCode === "undefined") return;
+      const size = Number($("qrSize").value) || 1024;
+      await drawQrToCanvas($("qrCanvas"), $("qrText").value, $("qrLabel").value, size, $("fgColor").value, $("bgColor").value);
+    }
+
+    ["qrText", "fgColor", "bgColor", "qrSize", "qrLabel"].forEach((id) => $(id).addEventListener("input", renderMain));
+    $("logoFile").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) { logoImg = null; renderMain(); return; }
+      const img = new Image();
+      img.onload = () => { logoImg = img; renderMain(); };
+      img.src = URL.createObjectURL(f);
+    });
+
+    $("btnPng").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.download = `brandqr-${($("qrLabel").value || "code").replace(/\s+/g, "-").toLowerCase()}.png`;
+      a.href = $("qrCanvas").toDataURL("image/png");
+      a.click();
+    });
+
+    $("btnSvg").addEventListener("click", async () => {
+      const svg = await QRCode.toString($("qrText").value || "https://example.com", {
+        type: "svg",
+        margin: 2,
+        errorCorrectionLevel: "H",
+        color: { dark: $("fgColor").value, light: $("bgColor").value }
+      });
+      const blob = new Blob([svg], { type: "image/svg+xml" });
+      const a = document.createElement("a");
+      a.download = "brandqr-vector.svg";
+      a.href = URL.createObjectURL(blob);
+      a.click();
+    });
+
+    $("btnBulk").addEventListener("click", async () => {
+      const lines = $("bulkInput").value.trim().split(/\r?\n/).filter(Boolean);
+      if (!lines.length) return;
+      if (!isPro && lines.length > 5) {
+        $("proDialog").showModal();
+        return;
+      }
+      const grid = $("bulkGrid");
+      grid.innerHTML = "";
+      $("bulkSection").style.display = "grid";
+      for (const line of lines) {
+        const parts = line.split(",");
+        const label = parts.length > 1 ? parts[0].trim() : "";
+        const url = parts.length > 1 ? parts.slice(1).join(",").trim() : parts[0].trim();
+        const c = document.createElement("canvas");
+        await drawQrToCanvas(c, url, label, 512, $("fgColor").value, $("bgColor").value);
+        const dataUrl = c.toDataURL("image/png");
+        const item = document.createElement("a");
+        item.className = "bulk-item";
+        item.href = dataUrl;
+        item.download = `qr-${(label || "item").replace(/\s+/g, "-")}.png`;
+        item.innerHTML = `<img src="${dataUrl}" alt="QR" /><small>${(label || url).replace(/</g, "&lt;")}</small>`;
+        grid.appendChild(item);
+      }
+    });
+
+    $("btnPro").addEventListener("click", () => $("proDialog").showModal());
+    $("btnClosePro").addEventListener("click", () => $("proDialog").close());
+    $("btnActivate").addEventListener("click", () => {
+      const k = $("licenseInput").value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}$/.test(k)) {
+        $("licenseMsg").textContent = "Format: XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX";
+        return;
+      }
+      localStorage.setItem("brandqr_pro_v1", k);
+      isPro = true;
+      $("btnPro").textContent = "✓ Pro Active";
+      $("proDialog").close();
+    });
+    if (isPro) $("btnPro").textContent = "✓ Pro Active";
+    window.addEventListener("load", renderMain);
+  </script>
+</body>
+</html>
