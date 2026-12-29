@@ -10,21 +10,55 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #fafaf8;
-      --bg-warm: #f3f2ee;
-      --surface: #ffffff;
-      --ink: #14161b;
-      --ink-soft: #4e5665;
-      --ink-faint: #7c8494;
-      --line: rgba(20, 22, 27, 0.09);
-      --line-strong: rgba(20, 22, 27, 0.16);
-      --accent: #1d4ed8;
-      --accent-soft: rgba(29, 78, 216, 0.08);
-      --emerald: #0f766e;
-      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 14px 36px -18px rgba(15, 23, 42, 0.12);
-      --shadow-hover: 0 4px 10px rgba(15, 23, 42, 0.05), 0 22px 44px -18px rgba(15, 23, 42, 0.16);
+      /* Default: Glare-Free Matte Slate (Airy, easy on the eyes day & night) */
+      --bg: #161920;
+      --bg-warm: #1b1f28;
+      --bg-grad-1: rgba(96, 165, 250, 0.08);
+      --bg-grad-2: rgba(52, 211, 153, 0.05);
+      --header-bg: rgba(22, 25, 32, 0.84);
+      --surface: #1d212b;
+      --surface-hover: rgba(255, 255, 255, 0.035);
+      --ink: #e4e7ee;
+      --ink-soft: #9aa3b2;
+      --ink-faint: #6f7889;
+      --line: rgba(228, 231, 238, 0.09);
+      --line-strong: rgba(228, 231, 238, 0.18);
+      --accent: #7aa7f7;
+      --emerald: #4fd1a5;
+      --emerald-bg: rgba(79, 209, 165, 0.11);
+      --btn-ink-bg: #e4e7ee;
+      --btn-ink-fg: #14171d;
+      --btn-ink-hover: #cfd5e2;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.22), 0 14px 36px -20px rgba(0, 0, 0, 0.45);
+      --shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.28), 0 22px 44px -20px rgba(0, 0, 0, 0.55);
       --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
       --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      color-scheme: dark;
+    }
+
+    :root[data-theme="stone"] {
+      /* Alternate: Soft Warm Stone (Zero harsh pure-white glare) */
+      --bg: #e8e6df;
+      --bg-warm: #dfddd5;
+      --bg-grad-1: rgba(59, 130, 246, 0.08);
+      --bg-grad-2: rgba(245, 158, 11, 0.07);
+      --header-bg: rgba(232, 230, 223, 0.86);
+      --surface: #f2f0ea;
+      --surface-hover: rgba(20, 22, 27, 0.035);
+      --ink: #1b1e24;
+      --ink-soft: #4e5563;
+      --ink-faint: #757d8c;
+      --line: rgba(27, 30, 36, 0.10);
+      --line-strong: rgba(27, 30, 36, 0.20);
+      --accent: #2554b8;
+      --emerald: #0f766e;
+      --emerald-bg: rgba(15, 118, 110, 0.10);
+      --btn-ink-bg: #1b1e24;
+      --btn-ink-fg: #f2f0ea;
+      --btn-ink-hover: #2d323d;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 32px -18px rgba(15, 23, 42, 0.12);
+      --shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.07), 0 20px 40px -18px rgba(15, 23, 42, 0.18);
+      color-scheme: light;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -34,13 +68,14 @@
       margin: 0;
       font-family: var(--font-sans);
       background:
-        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(219, 234, 254, 0.55), transparent 65%),
-        radial-gradient(ellipse 60% 45% at 88% 12%, rgba(254, 243, 199, 0.42), transparent 60%),
+        radial-gradient(ellipse 85% 50% at 50% -10%, var(--bg-grad-1), transparent 65%),
+        radial-gradient(ellipse 55% 40% at 88% 10%, var(--bg-grad-2), transparent 60%),
         var(--bg);
       color: var(--ink);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
       min-block-size: 100dvb;
+      transition: background-color 200ms ease, color 200ms ease;
     }
 
     a { color: inherit; text-decoration: none; }
@@ -56,7 +91,7 @@
       position: sticky;
       inset-block-start: 0;
       z-index: 30;
-      background: rgba(250, 250, 248, 0.84);
+      background: var(--header-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-block-end: 1px solid var(--line);
@@ -101,20 +136,20 @@
       border-inline-start: 1px solid var(--line);
       padding-inline-start: 1rem;
     }
-    .lang-btn {
+    .lang-btn, .theme-btn {
       border: 0;
       background: transparent;
       color: inherit;
       font: inherit;
-      padding: 0.25rem 0.45rem;
-      border-radius: 6px;
+      padding: 0.28rem 0.5rem;
+      border-radius: 7px;
       cursor: pointer;
       transition: color 140ms ease, background 140ms ease;
     }
-    .lang-btn:hover { color: var(--ink); }
+    .lang-btn:hover, .theme-btn:hover { color: var(--ink); background: var(--surface-hover); }
     .lang-btn.active {
       color: var(--ink);
-      background: rgba(20, 22, 27, 0.06);
+      background: var(--line);
     }
 
     @media (max-width: 640px) {
@@ -184,11 +219,11 @@
     .btn:hover { transform: translateY(-1px); }
 
     .btn-ink {
-      background: var(--ink);
-      color: #ffffff;
-      box-shadow: 0 10px 26px -12px rgba(20, 22, 27, 0.5);
+      background: var(--btn-ink-bg);
+      color: var(--btn-ink-fg);
+      box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.45);
     }
-    .btn-ink:hover { background: #262a34; }
+    .btn-ink:hover { background: var(--btn-ink-hover); }
 
     .btn-outline {
       background: var(--surface);
@@ -197,7 +232,7 @@
     }
     .btn-outline:hover {
       border-color: var(--ink);
-      box-shadow: 0 6px 18px -10px rgba(20, 22, 27, 0.16);
+      box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.25);
     }
 
     .text-link {
@@ -273,7 +308,7 @@
       color: var(--ink-soft);
     }
 
-    /* Live Web Apps Grid — Airy White Paper Cards */
+    /* Live Web Apps Grid — Airy Soft Matte Cards */
     .apps-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -324,7 +359,7 @@
       font-size: 0.74rem;
       font-weight: 600;
       color: var(--emerald);
-      background: rgba(15, 118, 110, 0.08);
+      background: var(--emerald-bg);
       padding: 0.24rem 0.62rem;
       border-radius: 999px;
     }
@@ -383,7 +418,7 @@
       transition: background 150ms ease, padding-inline 150ms ease;
     }
     .cat-row:hover {
-      background: rgba(255, 255, 255, 0.7);
+      background: var(--surface-hover);
       padding-inline: 0.75rem;
       margin-inline: -0.75rem;
       border-radius: 12px;
@@ -548,9 +583,10 @@
         <a href="#extensions" data-i18n="nav_ext">Extensions</a>
         <a href="#services" class="nav-hide-sm" data-i18n="nav_srv">Services</a>
         <a href="#contact" class="nav-hide-sm" data-i18n="nav_contact">Contact</a>
-        <div class="lang-switch" role="group" aria-label="Language">
+        <div class="lang-switch" role="group" aria-label="Language &amp; Theme">
           <button type="button" class="lang-btn active" data-lang="en">EN</button>
           <button type="button" class="lang-btn" data-lang="tr">TR</button>
+          <button type="button" class="theme-btn" id="themeBtn" title="Switch Theme" aria-label="Switch Theme">☀</button>
         </div>
       </nav>
     </div>
@@ -702,8 +738,8 @@
       {
         name: "InvoiceSnap",
         url: "https://bestoglubestoglubest.github.io/invoicesnap-web/",
-        bg: "rgba(29, 78, 216, 0.09)",
-        color: "#1d4ed8",
+        bg: "rgba(96, 165, 250, 0.14)",
+        color: "#60a5fa",
         svg: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2zm3 6h6v2H9V8zm0 4h6v2H9v-2zm0 4h4v2H9v-2z" fill="currentColor"/>',
         desc_en: "Create clean branded PDF invoices & quotes in 60 seconds with multi-currency support and local payment tracking.",
         desc_tr: "Çoklu para birimi, logo ve yerel ödeme takibiyle 60 saniyede temiz PDF fatura ve teklif oluşturun.",
@@ -713,8 +749,8 @@
       {
         name: "RedactVault",
         url: "./redactvault/",
-        bg: "rgba(220, 38, 38, 0.09)",
-        color: "#dc2626",
+        bg: "rgba(248, 113, 113, 0.14)",
+        color: "#f87171",
         svg: '<path d="M6 2h9l5 5v15H6V2zm8 1.5V8h4.5L14 3.5zM9 12h6v2.5H9V12zm0 4.5h4v2H9v-2z" fill="currentColor"/>',
         desc_en: "Permanently flatten and redact PDFs, auto-scan emails/IDs, and sign documents 100% offline in your browser.",
         desc_tr: "Dosyayı sunucuya yüklemeden kopyalanamaz gerçek PDF karartma, otomatik PII tarama ve imzalama.",
@@ -724,8 +760,8 @@
       {
         name: "MarginLens",
         url: "./marginlens/",
-        bg: "rgba(5, 150, 105, 0.10)",
-        color: "#059669",
+        bg: "rgba(52, 211, 153, 0.14)",
+        color: "#34d399",
         svg: '<circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M8 12v-2m2.5 2V8m2.5 4V9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
         desc_en: "True e-commerce net profit calculator for Etsy, Amazon, Shopify & Trendyol with offsite ads shock and CSV loss auditor.",
         desc_tr: "Etsy, Amazon, Shopify ve Trendyol için gerçek net kâr, reklam şoku simülatörü ve toplu CSV zarar denetçisi.",
@@ -735,8 +771,8 @@
       {
         name: "FrameShot",
         url: "./frameshot/",
-        bg: "rgba(124, 58, 237, 0.09)",
-        color: "#7c3aed",
+        bg: "rgba(251, 191, 36, 0.14)",
+        color: "#fbbf24",
         svg: '<rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="2.2" fill="none"/><circle cx="8" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="8.5" r="1.2" fill="currentColor"/><path d="M5 17l4.5-4.5 3.5 3.5 3-3 3 4H5z" fill="currentColor"/>',
         desc_en: "Paste any screenshot (Ctrl+V), wrap it in clean studio gradients and macOS frames, and drag-to-blur sensitive text.",
         desc_tr: "Ekran görüntüsünü yapıştırın (Ctrl+V), modern arka plan ve çerçeve ekleyin, hassas verileri sürükleyip bulanıklaştırın.",
@@ -746,8 +782,8 @@
       {
         name: "PauseCut",
         url: "./pausecut/",
-        bg: "rgba(13, 148, 136, 0.10)",
-        color: "#0d9488",
+        bg: "rgba(45, 212, 191, 0.14)",
+        color: "#2dd4bf",
         svg: '<path d="M4 10v4m4-7v10m4-13v16m4-11v6m4-9v12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
         desc_en: "Remove dead air and awkward silences from voiceovers and podcasts in 1 click, polish volume, and export clean WAV.",
         desc_tr: "Podcast ve ses kayıtlarından sessiz boşlukları tek tıkla kesin, sesi parlatın ve temiz WAV olarak indirin.",
@@ -757,8 +793,8 @@
       {
         name: "BrandQR",
         url: "./brandqr/",
-        bg: "rgba(55, 48, 163, 0.09)",
-        color: "#3730a3",
+        bg: "rgba(129, 140, 248, 0.14)",
+        color: "#818cf8",
         svg: '<path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9-2h3v3h-3v-3zm4 0h3v3h-3v-3zm-4 4h3v3h-3v-3zm4 0h3v3h-3v-3z" fill="currentColor"/>',
         desc_en: "Generate forever-static QR codes with your center brand logo, high-res PNG/SVG output, and bulk batch generation.",
         desc_tr: "Süresi asla dolmayan logolu QR kodları yüksek çözünürlüklü PNG/SVG ve toplu üretimle anında oluşturun.",
@@ -933,6 +969,26 @@
         renderAll();
       });
     });
+
+    const themeBtn = document.getElementById("themeBtn");
+    function applyTheme(mode) {
+      if (mode === "stone") {
+        document.documentElement.setAttribute("data-theme", "stone");
+        themeBtn.textContent = "☾";
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        themeBtn.textContent = "☀";
+      }
+      try { localStorage.setItem("alpovic_theme", mode); } catch {}
+    }
+    themeBtn.addEventListener("click", () => {
+      const isStone = document.documentElement.getAttribute("data-theme") === "stone";
+      applyTheme(isStone ? "slate" : "stone");
+    });
+    try {
+      const savedTheme = localStorage.getItem("alpovic_theme");
+      if (savedTheme === "stone") applyTheme("stone");
+    } catch {}
 
     renderAll();
   </script>
