@@ -158,6 +158,7 @@
 
     $('piiGateWrap').classList.toggle('is-locked', !isPro);
     syncExportQuotaUi();
+    syncActionButtons();
     if (state.pages.length > 0) {
       renderThumbnails();
     }
@@ -193,6 +194,10 @@
     p.signatures = snap.signatures.map((s) => ({ ...s }));
   }
 
+  function getTotalRedactionsCount() {
+    return state.pages.reduce((sum, pg) => sum + pg.redactions.length, 0);
+  }
+
   function syncActionButtons() {
     const hasPages = state.pages.length > 0;
     const p = activePage();
@@ -207,12 +212,15 @@
     $('moveDownBtn').disabled = !hasPages || state.activePageIdx >= state.pages.length - 1;
     $('deletePageBtn').disabled = state.pages.length <= 1;
 
+    const totalRedactions = getTotalRedactionsCount();
     const totalAnnotations = state.pages.reduce(
       (sum, pg) => sum + pg.redactions.length + pg.signatures.length,
       0
     );
     $('statPagesVal').textContent = String(state.pages.length);
-    $('statRedactionsVal').textContent = String(totalAnnotations);
+    $('statRedactionsVal').textContent = state.license?.isPro
+      ? String(totalAnnotations)
+      : `${totalRedactions} / ${cfg.FREE_MAX_REDACTIONS}`;
     $('activeFileBadge').textContent = hasPages ? `${state.activePageIdx + 1} / ${state.pages.length}` : '0 / 0';
   }
 
@@ -996,7 +1004,12 @@
         return;
       }
 
-      // Redact Box drag start
+      // Redact Box drag start — enforce Free solid black redaction limit (max 3)
+      if (!state.license.isPro && getTotalRedactionsCount() >= cfg.FREE_MAX_REDACTIONS) {
+        showToast(i18n.t(state.lang, 'toastRedactionLimit'));
+        openDialog('proDialog');
+        return;
+      }
       docCanvas.setPointerCapture(ev.pointerId);
       state.dragBox = { sx: nx, sy: ny, cx: nx, cy: ny };
     });
@@ -1046,6 +1059,12 @@
       state.dragBox = null;
 
       if (p && w >= 0.012 && h >= 0.008) {
+        if (!state.license.isPro && getTotalRedactionsCount() >= cfg.FREE_MAX_REDACTIONS) {
+          showToast(i18n.t(state.lang, 'toastRedactionLimit'));
+          openDialog('proDialog');
+          renderActiveCanvas();
+          return;
+        }
         pushUndo();
         p.redactions.push({
           id: `red-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,

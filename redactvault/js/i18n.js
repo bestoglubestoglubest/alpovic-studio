@@ -10,7 +10,7 @@
 
       // Upload & Sample
       dropTitle: 'Drop PDF or image files here (PDF, PNG, JPG, WEBP) or click to browse',
-      dropSub: '100% local in your browser — documents never touch any server. Redactions flatten permanently (uncopyable) & strip hidden metadata. Free: 1 page & 2 exports.',
+      dropSub: '100% local in your browser — documents never touch any server. Redactions flatten permanently (uncopyable) & strip hidden metadata. Free: 1 page, 3 solid black redactions & 2 exports.',
       sampleBtn: 'Load Sample Bank Statement',
       addMoreBtn: 'Merge Another PDF / Image',
 
@@ -69,7 +69,7 @@
       themeLight: 'Light',
       themeSystem: 'System',
       licenseHeading: 'RedactVault Pro License',
-      licenseDescFree: 'Free Plan — True flattened redaction & metadata scrub on 1 page (2 free exports).',
+      licenseDescFree: 'Free Plan — True flattened redaction & metadata scrub on 1 page (3 solid black redactions, 2 free exports).',
       licenseDescPro: 'Pro Active — Unlimited pages & exports, Auto-PII Finder, Quick Signature Placement, Multi-PDF Merge, 300 DPI Print & Blur/Whiteout styles unlocked.',
       licensePlaceholder: 'Enter Gumroad license key…',
       activateBtn: 'Activate',
@@ -78,7 +78,7 @@
       getProBtn: 'Get Lifetime Pro on Gumroad',
       proModalTitle: 'Unlock RedactVault Pro',
       proModalSub: 'One-time $15 payment via Gumroad — replace $20/mo Adobe Acrobat forever, 100% offline.',
-      proPerk1: 'Unlimited PDF Pages, Exports & Multi-PDF Merge / Page Delete / Reorder (Free limit: 1 page & 2 free exports)',
+      proPerk1: 'Unlimited Redactions, PDF Pages, Exports & Multi-PDF Merge / Page Delete / Reorder (Free limit: 1 page, 3 solid black redactions & 2 exports)',
       proPerk2: 'Auto-PII Sensitive Data Finder — automatically detect & redact IBAN, Email, Phone, Cards & SSN/TCKN',
       proPerk3: 'Quick Signature Placement + 300 DPI Print-Quality Flattened PDF Export + Heavy Blur & Whiteout Styles',
       proPerk4: 'Permanent Metadata Scrubbing — zero cloud uploads, 100% local in your browser',
@@ -89,6 +89,7 @@
       toastDocLoaded: 'Document loaded locally — zero bytes sent to any server.',
       toastFreeCap: 'Free plan supports 1 page. Unlock RedactVault Pro for multi-page PDFs & merge!',
       toastPageLocked: 'Page 2+ requires RedactVault Pro. Unlock Pro to view, redact & export multi-page PDFs!',
+      toastRedactionLimit: 'Free limit reached (3/3 solid black redactions). Unlock RedactVault Pro for unlimited redactions!',
       toastExportLimit: 'Free export limit reached (2/2). Unlock RedactVault Pro for unlimited PDF & PNG exports!',
       toastExportFreePage1: 'Flattened Page 1 exported! Unlock RedactVault Pro to export all pages of multi-page PDFs.',
       toastSignPro: 'Quick Signature Placement is a Pro feature. Unlock RedactVault Pro to stamp signatures!',
@@ -113,7 +114,7 @@
 
       // Upload & Sample
       dropTitle: 'PDF veya görsel dosyasını buraya sürükle (PDF, PNG, JPG, WEBP) veya tıkla',
-      dropSub: '%100 tarayıcında yerel çalışır — belgelerin hiçbir sunucuya gitmez. Sansürler kalıcı düzleştirilir (kopyalanamaz) ve gizli metadata silinir. Ücretsiz: 1 sayfa ve 2 indirme.',
+      dropSub: '%100 tarayıcında yerel çalışır — belgelerin hiçbir sunucuya gitmez. Sansürler kalıcı düzleştirilir (kopyalanamaz) ve gizli metadata silinir. Ücretsiz: 1 sayfa, 3 tam siyah sansür ve 2 indirme.',
       sampleBtn: 'Örnek Banka Ekstresi Yükle',
       addMoreBtn: 'Başka PDF / Görsel Birleştir',
 
@@ -172,7 +173,7 @@
       themeLight: 'Açık',
       themeSystem: 'Sistem',
       licenseHeading: 'RedactVault Pro Lisansı',
-      licenseDescFree: 'Ücretsiz Plan — 1 sayfada gerçek düzleştirilmiş sansür ve metadata temizleme (2 ücretsiz indirme).',
+      licenseDescFree: 'Ücretsiz Plan — 1 sayfada gerçek düzleştirilmiş sansür ve metadata temizleme (3 tam siyah sansür, 2 ücretsiz indirme).',
       licenseDescPro: 'Pro Aktif — Sınırsız sayfa & indirme, Otomatik PII Bulucu, Hızlı İmza Yerleştirme, Çoklu PDF Birleştirme, 300 DPI Baskı ve Bulanık/Beyaz stiller açık.',
       licensePlaceholder: 'Gumroad lisans anahtarınızı girin…',
       activateBtn: 'Etkinleştir',
@@ -181,7 +182,7 @@
       getProBtn: 'Gumroad’dan Tek Seferlik Pro Al',
       proModalTitle: 'RedactVault Pro’yu Açın',
       proModalSub: 'Gumroad üzerinden tek seferlik $15 ödeme — aylık $20 Adobe Acrobat aboneliğine son, %100 yerel.',
-      proPerk1: 'Sınırsız PDF Sayfası, İndirme & Çoklu PDF Birleştirme / Sayfa Silme / Sıralama (Ücretsiz sınır: 1 sayfa & 2 indirme)',
+      proPerk1: 'Sınırsız Sansür, PDF Sayfası, İndirme & Çoklu PDF Birleştirme / Sayfa Silme / Sıralama (Ücretsiz sınır: 1 sayfa, 3 tam siyah sansür & 2 indirme)',
       proPerk2: 'Otomatik Gizli Veri (PII) Bulucu — IBAN, E-posta, Telefon, Kredi Kartı ve TCKN/SSN’yi tek tıkla sansürle',
       proPerk3: 'Hızlı İmza Yerleştirme + 300 DPI Baskı Kalitesi Düzleştirilmiş PDF + Güçlü Bulanıklaştırma & Beyaz Silgi Stilleri',
       proPerk4: 'Kalıcı Metadata Temizleme — buluta yükleme yok, %100 tarayıcında gizli',
@@ -192,6 +193,7 @@
       toastDocLoaded: 'Belge tarayıcıda yerel açıldı — sunucuya sıfır veri gönderildi.',
       toastFreeCap: 'Ücretsiz plan 1 sayfa destekler. Çok sayfalı PDF ve birleştirme için RedactVault Pro’yu açın!',
       toastPageLocked: '2. sayfa ve sonrası RedactVault Pro gerektirir. Çok sayfalı PDF’leri düzenlemek ve indirmek için Pro’yu açın!',
+      toastRedactionLimit: 'Ücretsiz tam siyah sansür sınırına ulaşıldı (3/3). Sınırsız sansür için RedactVault Pro’yu açın!',
       toastExportLimit: 'Ücretsiz indirme sınırına ulaşıldı (2/2). Sınırsız PDF & PNG çıktısı için RedactVault Pro’yu açın!',
       toastExportFreePage1: '1. sayfa düzleştirilerek indirildi! Çok sayfalı PDF’lerin tüm sayfaları için RedactVault Pro’yu açın.',
       toastSignPro: 'Hızlı İmza Yerleştirme bir Pro özelliğidir. Belgelere imza basmak için RedactVault Pro’yu açın!',
