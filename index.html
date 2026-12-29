@@ -473,6 +473,62 @@
       color: var(--accent);
     }
 
+    /* Floating Visual Hover Preview Card for Extensions List */
+    .ext-preview {
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      inline-size: 296px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      padding: 0.6rem;
+      box-shadow: 0 26px 56px -14px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      visibility: hidden;
+      will-change: transform, opacity;
+      transition: opacity 150ms ease, visibility 150ms ease;
+    }
+    .ext-preview.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+    .ext-preview-art {
+      border-radius: 11px;
+      overflow: hidden;
+      background: #10131a;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      aspect-ratio: 280 / 164;
+    }
+    .ext-preview-art svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+    .ext-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.52rem 0.3rem 0.12rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .ext-preview-cap {
+      color: var(--ink-soft);
+      font-weight: 500;
+      font-size: 0.73rem;
+    }
+    @media (hover: none), (max-width: 780px) {
+      .ext-preview { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ext-preview { transition: none; }
+    }
+
     /* Services — Clean Editorial Columns */
     .services-band {
       background: var(--bg-warm);
@@ -731,6 +787,14 @@
     </div>
   </footer>
 
+  <div id="extPreview" class="ext-preview" aria-hidden="true">
+    <div id="extPreviewArt" class="ext-preview-art"></div>
+    <div class="ext-preview-bar">
+      <span id="extPreviewName"></span>
+      <span id="extPreviewCap" class="ext-preview-cap"></span>
+    </div>
+  </div>
+
   <script>
     const WEB_APPS = [
       {
@@ -804,8 +868,29 @@
     const EXTENSIONS = [
       {
         name: "PromptVault",
-        dot: "#4f46e5",
+        dot: "#6366f1",
         platforms: "Chrome · Edge · Firefox",
+        cap_en: "AI Chat → PDF · MD · JSON",
+        cap_tr: "AI Sohbet → PDF · MD · JSON",
+        preview: `<svg viewBox="0 0 280 164" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="pvBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+          <rect width="280" height="164" fill="url(#pvBg)"/>
+          <rect x="14" y="14" width="136" height="136" rx="10" fill="#171d2e" stroke="rgba(255,255,255,0.09)"/>
+          <circle cx="26" cy="26" r="3" fill="#f87171"/><circle cx="36" cy="26" r="3" fill="#fbbf24"/><circle cx="46" cy="26" r="3" fill="#34d399"/>
+          <rect x="24" y="40" width="84" height="22" rx="6" fill="#273049"/>
+          <rect x="31" y="47" width="46" height="4" rx="2" fill="#94a3b8"/><rect x="31" y="54" width="62" height="3" rx="1.5" fill="#64748b"/>
+          <rect x="46" y="70" width="94" height="30" rx="6" fill="#4f46e5"/>
+          <rect x="54" y="78" width="68" height="4" rx="2" fill="#e0e7ff"/><rect x="54" y="86" width="52" height="3.5" rx="1.75" fill="#c7d2fe"/>
+          <rect x="24" y="114" width="116" height="24" rx="6" fill="#0f172a" stroke="#6366f1" stroke-width="1.2"/>
+          <text x="32" y="130" fill="#a5b4fc" font-family="Plus Jakarta Sans,sans-serif" font-size="10" font-weight="700">/prompt-summary</text>
+          <path d="M156 82h20m-5-5 5 5-5 5" stroke="#818cf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="184" y="24" width="82" height="32" rx="8" fill="#4f46e5"/>
+          <text x="200" y="44" fill="#fff" font-family="Plus Jakarta Sans,sans-serif" font-size="11" font-weight="700">Styled PDF</text>
+          <rect x="184" y="66" width="82" height="32" rx="8" fill="#059669"/>
+          <text x="198" y="86" fill="#fff" font-family="Plus Jakarta Sans,sans-serif" font-size="11" font-weight="700">Markdown</text>
+          <rect x="184" y="108" width="82" height="32" rx="8" fill="#1e293b" stroke="#475569"/>
+          <text x="198" y="128" fill="#cbd5e1" font-family="Plus Jakarta Sans,sans-serif" font-size="11" font-weight="700">YAML / JSON</text>
+        </svg>`,
         desc_en: "Export ChatGPT, Claude, Gemini, Grok & DeepSeek chats to Markdown, Styled PDF, Obsidian YAML & JSON, plus /shortcut prompt insertion.",
         desc_tr: "ChatGPT, Claude, Gemini, Grok ve DeepSeek sohbetlerini PDF, Markdown, Obsidian YAML'a aktarın ve /kısayol ile prompt ekleyin.",
         url: "https://chromewebstore.google.com/detail/promptvault-%E2%80%94-ai-chat-exp/bnhpbacmbafmaddofoojkennbmhdjgjg",
@@ -814,8 +899,31 @@
       },
       {
         name: "JobFill",
-        dot: "#2563eb",
+        dot: "#3b82f6",
         platforms: "Chrome · Edge · Firefox",
+        cap_en: "1-Click Autofill · CV Upload",
+        cap_tr: "Tek Tık Doldur · CV Ekle",
+        preview: `<svg viewBox="0 0 280 164" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="jfBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f2547"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+          <rect width="280" height="164" fill="url(#jfBg)"/>
+          <rect x="18" y="14" width="244" height="136" rx="11" fill="#161f33" stroke="rgba(255,255,255,0.09)"/>
+          <rect x="30" y="26" width="142" height="22" rx="5" fill="#1e293b" stroke="#3b82f6" stroke-width="1"/>
+          <rect x="38" y="34" width="76" height="5" rx="2.5" fill="#93c5fd"/>
+          <circle cx="160" cy="37" r="6" fill="#10b981"/><path d="M157 37l2 2 4-4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="30" y="56" width="142" height="22" rx="5" fill="#1e293b" stroke="#3b82f6" stroke-width="1"/>
+          <rect x="38" y="64" width="94" height="5" rx="2.5" fill="#93c5fd"/>
+          <circle cx="160" cy="67" r="6" fill="#10b981"/><path d="M157 67l2 2 4-4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="30" y="86" width="142" height="22" rx="5" fill="#172554" stroke="#60a5fa" stroke-dasharray="3 2"/>
+          <text x="40" y="101" fill="#bfdbfe" font-family="Plus Jakarta Sans,sans-serif" font-size="9.5" font-weight="600">Resume_2026.pdf</text>
+          <circle cx="160" cy="97" r="6" fill="#10b981"/><path d="M157 97l2 2 4-4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="184" y="26" width="66" height="82" rx="8" fill="#1e293b"/>
+          <text x="195" y="46" fill="#94a3b8" font-family="Plus Jakarta Sans,sans-serif" font-size="8.5" font-weight="700">TRACKER</text>
+          <rect x="193" y="56" width="48" height="10" rx="3" fill="#10b981" opacity="0.22"/><rect x="197" y="59.5" width="28" height="3" rx="1.5" fill="#34d399"/>
+          <rect x="193" y="72" width="48" height="10" rx="3" fill="#3b82f6" opacity="0.22"/><rect x="197" y="75.5" width="34" height="3" rx="1.5" fill="#60a5fa"/>
+          <rect x="193" y="88" width="48" height="10" rx="3" fill="#f59e0b" opacity="0.22"/><rect x="197" y="91.5" width="22" height="3" rx="1.5" fill="#fbbf24"/>
+          <rect x="30" y="117" width="220" height="23" rx="7" fill="#2563eb"/>
+          <text x="90" y="132" fill="#fff" font-family="Plus Jakarta Sans,sans-serif" font-size="10.5" font-weight="700">⚡ 1-Click Autofill</text>
+        </svg>`,
         desc_en: "1-click job application autofill with field preview, automatic Resume PDF attachment, custom field mapping, and built-in application tracker.",
         desc_tr: "Önizlemeli tek tık iş başvurusu doldurma, otomatik CV PDF yükleme, özel alan öğretme ve başvuru takip paneli.",
         url: "https://chromewebstore.google.com/detail/jobfill-%E2%80%94-1-click-job-app/pbjhgfidbfclnmjhdpbmfinkhnemchgp",
@@ -824,8 +932,27 @@
       },
       {
         name: "FeedClean",
-        dot: "#059669",
+        dot: "#10b981",
         platforms: "Edge (5★) · Firefox",
+        cap_en: "Hide Shorts & AI Slop",
+        cap_tr: "Shorts & Spam Temizleyici",
+        preview: `<svg viewBox="0 0 280 164" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="fcBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#06342a"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+          <rect width="280" height="164" fill="url(#fcBg)"/>
+          <rect x="16" y="18" width="114" height="58" rx="9" fill="#1e2432" opacity="0.55" stroke="#ef4444" stroke-dasharray="4 3"/>
+          <text x="31" y="42" fill="#fca5a5" font-family="Plus Jakarta Sans,sans-serif" font-size="10" font-weight="700">YouTube Shorts</text>
+          <text x="31" y="57" fill="#94a3b8" font-family="Plus Jakarta Sans,sans-serif" font-size="8.5">Hidden automatically</text>
+          <line x1="22" y1="24" x2="124" y2="70" stroke="#ef4444" stroke-width="2" opacity="0.7"/>
+          <rect x="16" y="88" width="114" height="58" rx="9" fill="#1e2432" opacity="0.55" stroke="#ef4444" stroke-dasharray="4 3"/>
+          <text x="31" y="112" fill="#fca5a5" font-family="Plus Jakarta Sans,sans-serif" font-size="10" font-weight="700">AI Bait &amp; Slop</text>
+          <text x="31" y="127" fill="#94a3b8" font-family="Plus Jakarta Sans,sans-serif" font-size="8.5">Filtered out</text>
+          <line x1="22" y1="94" x2="124" y2="140" stroke="#ef4444" stroke-width="2" opacity="0.7"/>
+          <rect x="144" y="18" width="120" height="128" rx="11" fill="#14232c" stroke="#10b981" stroke-width="1.3"/>
+          <circle cx="204" cy="54" r="20" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="1.8"/>
+          <path d="M196 54l5.5 5.5 11-11" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <text x="167" y="92" fill="#ecfdf5" font-family="Plus Jakarta Sans,sans-serif" font-size="11" font-weight="700">Clean Focus</text>
+          <rect x="162" y="104" width="84" height="6" rx="3" fill="#334155"/><rect x="162" y="116" width="66" height="6" rx="3" fill="#334155"/><rect x="162" y="128" width="74" height="6" rx="3" fill="#1e293b"/>
+        </svg>`,
         desc_en: "Filters LinkedIn AI-slop and engagement bait, hides YouTube Shorts & distractions, and adds an intentional focus entry gate.",
         desc_tr: "LinkedIn'deki yapay zeka spam'lerini ve etkileşim tuzaklarını temizler, YouTube Shorts ve dikkat dağıtıcıları gizler.",
         url: "https://alpovic.gumroad.com",
@@ -834,8 +961,28 @@
       },
       {
         name: "ScriptFlow",
-        dot: "#0284c7",
+        dot: "#0ea5e9",
         platforms: "Edge (5★) · Firefox",
+        cap_en: "YouTube → Timestamped Notes",
+        cap_tr: "YouTube → Zaman Damgalı Notlar",
+        preview: `<svg viewBox="0 0 280 164" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="sfBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0c2d48"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+          <rect width="280" height="164" fill="url(#sfBg)"/>
+          <rect x="14" y="20" width="114" height="82" rx="9" fill="#0b1120" stroke="rgba(255,255,255,0.1)"/>
+          <rect x="52" y="45" width="38" height="26" rx="7" fill="#ef4444"/>
+          <polygon points="67,52 67,64 78,58" fill="#fff"/>
+          <rect x="24" y="86" width="94" height="4" rx="2" fill="#334155"/><rect x="24" y="86" width="54" height="4" rx="2" fill="#38bdf8"/>
+          <rect x="14" y="112" width="114" height="32" rx="8" fill="#162236" stroke="#38bdf8" stroke-width="1"/>
+          <text x="27" y="132" fill="#7dd3fc" font-family="Plus Jakarta Sans,sans-serif" font-size="10" font-weight="700">1-Click Transcript</text>
+          <rect x="140" y="20" width="126" height="124" rx="10" fill="#172033" stroke="rgba(255,255,255,0.09)"/>
+          <rect x="150" y="32" width="32" height="15" rx="4" fill="rgba(56,189,248,0.18)"/><text x="154" y="42.5" fill="#38bdf8" font-family="monospace" font-size="8.5" font-weight="700">00:42</text>
+          <rect x="188" y="36" width="66" height="4" rx="2" fill="#cbd5e1"/><rect x="188" y="43" width="48" height="3" rx="1.5" fill="#64748b"/>
+          <rect x="150" y="64" width="32" height="15" rx="4" fill="rgba(56,189,248,0.18)"/><text x="154" y="74.5" fill="#38bdf8" font-family="monospace" font-size="8.5" font-weight="700">02:15</text>
+          <rect x="188" y="68" width="62" height="4" rx="2" fill="#cbd5e1"/><rect x="188" y="75" width="54" height="3" rx="1.5" fill="#64748b"/>
+          <rect x="150" y="96" width="32" height="15" rx="4" fill="rgba(56,189,248,0.18)"/><text x="154" y="106.5" fill="#38bdf8" font-family="monospace" font-size="8.5" font-weight="700">05:08</text>
+          <rect x="188" y="100" width="66" height="4" rx="2" fill="#cbd5e1"/><rect x="188" y="107" width="42" height="3" rx="1.5" fill="#64748b"/>
+          <rect x="150" y="123" width="104" height="11" rx="4" fill="#0284c7" opacity="0.25"/><rect x="164" y="127" width="76" height="3" rx="1.5" fill="#7dd3fc"/>
+        </svg>`,
         desc_en: "Extracts timestamped YouTube transcripts and converts lectures or tutorials into clean structured study notes in seconds.",
         desc_tr: "YouTube videolarından zaman damgalı transkript ve düzenli çalışma notlarını saniyeler içinde çıkarır.",
         url: "https://alpovic.gumroad.com",
@@ -844,8 +991,25 @@
       },
       {
         name: "ResumePulse",
-        dot: "#0f766e",
+        dot: "#14b8a6",
         platforms: "Live Web App",
+        cap_en: "ATS Match Score & Keywords",
+        cap_tr: "ATS Uyum Skoru & Eksik Kelimeler",
+        preview: `<svg viewBox="0 0 280 164" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="rpBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#083344"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+          <rect width="280" height="164" fill="url(#rpBg)"/>
+          <rect x="16" y="16" width="248" height="132" rx="11" fill="#152031" stroke="rgba(255,255,255,0.09)"/>
+          <circle cx="76" cy="82" r="38" fill="none" stroke="#1e293b" stroke-width="9"/>
+          <circle cx="76" cy="82" r="38" fill="none" stroke="#14b8a6" stroke-width="9" stroke-dasharray="216 240" stroke-linecap="round" transform="rotate(-90 76 82)"/>
+          <text x="76" y="80" text-anchor="middle" fill="#f0fdfa" font-family="Plus Jakarta Sans,sans-serif" font-size="20" font-weight="800">92%</text>
+          <text x="76" y="95" text-anchor="middle" fill="#5eead4" font-family="Plus Jakarta Sans,sans-serif" font-size="8.5" font-weight="700">ATS MATCH</text>
+          <text x="134" y="42" fill="#94a3b8" font-family="Plus Jakarta Sans,sans-serif" font-size="8.5" font-weight="700">MATCHED SKILLS</text>
+          <rect x="134" y="50" width="54" height="20" rx="6" fill="rgba(20,184,166,0.18)" stroke="#14b8a6"/><text x="144" y="63.5" fill="#5eead4" font-family="Plus Jakarta Sans,sans-serif" font-size="9.5" font-weight="700">React ✓</text>
+          <rect x="194" y="50" width="58" height="20" rx="6" fill="rgba(20,184,166,0.18)" stroke="#14b8a6"/><text x="202" y="63.5" fill="#5eead4" font-family="Plus Jakarta Sans,sans-serif" font-size="9.5" font-weight="700">Node ✓</text>
+          <text x="134" y="92" fill="#94a3b8" font-family="Plus Jakarta Sans,sans-serif" font-size="8.5" font-weight="700">MISSING KEYWORDS</text>
+          <rect x="134" y="100" width="60" height="20" rx="6" fill="rgba(245,158,11,0.18)" stroke="#f59e0b"/><text x="142" y="113.5" fill="#fcd34d" font-family="Plus Jakarta Sans,sans-serif" font-size="9.5" font-weight="700">+ Docker</text>
+          <rect x="200" y="100" width="52" height="20" rx="6" fill="rgba(245,158,11,0.18)" stroke="#f59e0b"/><text x="208" y="113.5" fill="#fcd34d" font-family="Plus Jakarta Sans,sans-serif" font-size="9.5" font-weight="700">+ AWS</text>
+        </svg>`,
         desc_en: "Client-side ATS resume checker and job description match scorer that highlights missing skills and keywords instantly.",
         desc_tr: "CV'nizi iş ilanıyla karşılaştırıp ATS uyumluluk skoru ve eksik anahtar kelimeleri anında gösteren canlı web aracı.",
         url: "./resumepulse/",
@@ -854,8 +1018,32 @@
       },
       {
         name: "KeyLoop",
-        dot: "#9333ea",
+        dot: "#a855f7",
         platforms: "Edge · Firefox",
+        cap_en: "Synth · 808 Beats · A–B Loop",
+        cap_tr: "Synth · 808 Ritim · A–B Döngü",
+        preview: `<svg viewBox="0 0 280 164" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="klBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2e1065"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+          <rect width="280" height="164" fill="url(#klBg)"/>
+          <rect x="16" y="16" width="248" height="44" rx="9" fill="#17172b" stroke="rgba(255,255,255,0.09)"/>
+          <rect x="76" y="20" width="114" height="36" rx="5" fill="rgba(168,85,247,0.22)" stroke="#a855f7" stroke-width="1.2"/>
+          <text x="82" y="32" fill="#e9d5ff" font-family="Plus Jakarta Sans,sans-serif" font-size="8.5" font-weight="800">A</text>
+          <text x="178" y="32" fill="#e9d5ff" font-family="Plus Jakarta Sans,sans-serif" font-size="8.5" font-weight="800">B</text>
+          <path d="M26 42v-8m8 10v-14m8 12v-10m8 14v-18m8 16v-12m8 15v-16m8 12v-8m8 16v-20m8 18v-14m8 16v-22m8 18v-14m8 16v-18m8 14v-10m8 16v-20m8 18v-12m8 14v-16m8 12v-8m8 15v-18m8 14v-10m8 12v-8m8 14v-16m8 12v-8m8 10v-6m8 12v-10m8 10v-8m8 12v-12m8 8v-6" stroke="#c084fc" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="16" y="72" width="142" height="76" rx="9" fill="#111827" stroke="rgba(255,255,255,0.08)"/>
+          <rect x="24" y="80" width="17" height="60" rx="3" fill="#f8fafc"/><rect x="43" y="80" width="17" height="60" rx="3" fill="#f8fafc"/>
+          <rect x="62" y="80" width="17" height="60" rx="3" fill="#e9d5ff"/><rect x="81" y="80" width="17" height="60" rx="3" fill="#f8fafc"/>
+          <rect x="100" y="80" width="17" height="60" rx="3" fill="#f8fafc"/><rect x="119" y="80" width="17" height="60" rx="3" fill="#f8fafc"/>
+          <rect x="138" y="80" width="12" height="60" rx="3" fill="#f8fafc"/>
+          <rect x="36" y="80" width="11" height="36" rx="2" fill="#1e1b4b"/><rect x="55" y="80" width="11" height="36" rx="2" fill="#7c3aed"/>
+          <rect x="93" y="80" width="11" height="36" rx="2" fill="#1e1b4b"/><rect x="112" y="80" width="11" height="36" rx="2" fill="#1e1b4b"/>
+          <rect x="168" y="72" width="96" height="76" rx="9" fill="#17172b" stroke="rgba(255,255,255,0.08)"/>
+          <rect x="176" y="82" width="17" height="17" rx="4" fill="#a855f7"/><rect x="197" y="82" width="17" height="17" rx="4" fill="#312e81"/>
+          <rect x="218" y="82" width="17" height="17" rx="4" fill="#ec4899"/><rect x="239" y="82" width="17" height="17" rx="4" fill="#312e81"/>
+          <rect x="176" y="103" width="17" height="17" rx="4" fill="#312e81"/><rect x="197" y="103" width="17" height="17" rx="4" fill="#38bdf8"/>
+          <rect x="218" y="103" width="17" height="17" rx="4" fill="#312e81"/><rect x="239" y="103" width="17" height="17" rx="4" fill="#a855f7"/>
+          <text x="177" y="138" fill="#c4b5fd" font-family="Plus Jakarta Sans,sans-serif" font-size="8.5" font-weight="700">808 BEAT PADS</text>
+        </svg>`,
         desc_en: "Low-latency Web Audio keyboard synth, 808 beat machine, and A–B YouTube loop trainer for musicians.",
         desc_tr: "Web Audio API ile geliştirilmiş klavye synth, 808 ritim makinesi ve YouTube A–B pratik döngüsü eklentisi.",
         url: "https://alpovic.gumroad.com",
@@ -916,6 +1104,43 @@
     };
 
     let lang = "en";
+    const extPreview = document.getElementById("extPreview");
+    const extPreviewArt = document.getElementById("extPreviewArt");
+    const extPreviewName = document.getElementById("extPreviewName");
+    const extPreviewCap = document.getElementById("extPreviewCap");
+    let activePreviewIdx = -1;
+
+    function positionPreview(clientX, clientY) {
+      const cardW = 296;
+      const cardH = 216;
+      const gap = 18;
+      let x = clientX + gap;
+      if (x + cardW > window.innerWidth - 16) {
+        x = Math.max(16, clientX - cardW - gap);
+      }
+      let y = clientY - cardH - 14;
+      if (y < 72) {
+        y = Math.min(window.innerHeight - cardH - 16, clientY + 20);
+      }
+      extPreview.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+    }
+
+    function showExtPreview(idx, ev) {
+      const item = EXTENSIONS[idx];
+      if (!item) return;
+      if (activePreviewIdx !== idx) {
+        activePreviewIdx = idx;
+        extPreviewArt.innerHTML = item.preview;
+        extPreviewName.textContent = item.name;
+      }
+      extPreviewCap.textContent = lang === "en" ? item.cap_en : item.cap_tr;
+      if (ev) positionPreview(ev.clientX, ev.clientY);
+      extPreview.classList.add("is-visible");
+    }
+
+    function hideExtPreview() {
+      extPreview.classList.remove("is-visible");
+    }
 
     function renderAll() {
       const t = I18N[lang];
@@ -946,8 +1171,8 @@
       `).join("");
 
       const cat = document.getElementById("extCatalog");
-      cat.innerHTML = EXTENSIONS.map((e) => `
-        <div class="cat-row">
+      cat.innerHTML = EXTENSIONS.map((e, i) => `
+        <div class="cat-row" data-ext-idx="${i}">
           <div class="cat-title">
             <span class="cat-dot" style="background:${e.dot}"></span>
             <div>
@@ -956,10 +1181,25 @@
             </div>
           </div>
           <p class="cat-desc">${lang === "en" ? e.desc_en : e.desc_tr}</p>
-          <a class="cat-cta" href="${e.url}" target="_blank" rel="noopener">${lang === "en" ? e.cta_en : e.cta_tr}</a>
+          <a class="cat-cta" href="${e.url}" ${e.url.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${lang === "en" ? e.cta_en : e.cta_tr}</a>
         </div>
       `).join("");
+
+      cat.querySelectorAll(".cat-row").forEach((row) => {
+        const idx = Number(row.dataset.extIdx);
+        row.addEventListener("pointerenter", (ev) => {
+          if (ev.pointerType !== "mouse") return;
+          showExtPreview(idx, ev);
+        });
+        row.addEventListener("pointermove", (ev) => {
+          if (ev.pointerType !== "mouse") return;
+          positionPreview(ev.clientX, ev.clientY);
+        });
+        row.addEventListener("pointerleave", hideExtPreview);
+      });
     }
+
+    window.addEventListener("scroll", hideExtPreview, { passive: true });
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
