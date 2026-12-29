@@ -270,9 +270,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   <script>
     const $ = (id) => document.getElementById(id);
+    const MAX_FREE_PNG = 2;
+    const PNG_COUNT_KEY = "brandqr_png_count_v1";
     let logoImg = null;
     let lang = "en";
     let isPro = Boolean(localStorage.getItem("brandqr_pro_v1"));
+    const getPngCount = () => Number(localStorage.getItem(PNG_COUNT_KEY) || "0");
+    const incPngCount = () => localStorage.setItem(PNG_COUNT_KEY, String(getPngCount() + 1));
 
     const I18N = {
       en: {
@@ -283,13 +287,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         lbl_label: "Bottom Frame Text (Optional)", lbl_logo: "Center Brand Logo (PNG / SVG)", btn_rm: "Remove",
         bulk_title: "Bulk Batch QR Generator", btn_bulk: "Generate Bulk QR Cards",
         btn_png: "Download PNG", btn_svg: "Vector SVG",
-        qr_note: "Instant 100% static QR — works offline forever, zero redirect expiry traps.",
+        qr_note: "Instant 100% static QR — Free: max 2 PNG downloads · Pro: unlimited PNG, 4K & SVG.",
         pro_card_t: "★ Upgrade to BrandQR Pro (One-Time License)",
-        pro_card_d: "Unlock Vector SVG for print/Illustrator, 4K 2048px PNGs, and unlimited bulk CSV QR batches.",
+        pro_card_d: "Unlock unlimited PNG downloads (Free: 2), Vector SVG for print, 4K 2048px PNGs, and unlimited bulk QR batches.",
         pro_card_btn: "Unlock Pro →",
         bulk_res: "Generated Bulk QRs (Click any to download PNG)",
         modal_t: "Unlock BrandQR Pro (One-Time)",
-        modal_sub: "Pay once on Gumroad — no monthly QR subscriptions ever. Unlocks Vector SVG export, 4K 2048px print PNGs, and unlimited bulk QR generation.",
+        modal_sub: "Pay once on Gumroad — no monthly QR subscriptions ever. Unlocks unlimited PNG downloads (Free: max 2), Vector SVG export, 4K 2048px PNGs, and unlimited bulk QR generation.",
         modal_buy: "Get Lifetime BrandQR Pro on Gumroad →", modal_act: "Activate License", modal_deact: "Deactivate"
       },
       tr: {
@@ -300,13 +304,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         lbl_label: "Alt Yazı (İsteğe Bağlı)", lbl_logo: "Ortaya Marka Logosu (PNG / SVG)", btn_rm: "Sil",
         bulk_title: "Toplu QR Kod Üretici", btn_bulk: "Toplu QR Kartları Üret",
         btn_png: "PNG İndir", btn_svg: "Vektör SVG",
-        qr_note: "%100 statik QR — yönlendirme tuzağı yok, ömür boyu çevrimdışı çalışır.",
+        qr_note: "%100 statik QR — Ücretsiz: en fazla 2 PNG indirme · Pro: sınırsız PNG, 4K ve SVG.",
         pro_card_t: "★ BrandQR Pro'ya Geç (Tek Seferlik Lisans)",
-        pro_card_d: "Matbaa/baskı için Vektör SVG, 4K 2048px PNG ve sınırsız toplu QR üretimini açın.",
+        pro_card_d: "Sınırsız PNG indirme (Ücretsiz: 2 hak), matbaa için Vektör SVG, 4K 2048px PNG ve sınırsız toplu QR açılır.",
         pro_card_btn: "Pro'yu Aç →",
         bulk_res: "Üretilen Toplu QR'lar (İndirmek için tıklayın)",
         modal_t: "BrandQR Pro'yu Aç (Tek Seferlik)",
-        modal_sub: "Gumroad'dan tek seferlik ödeme — aylık QR aboneliği yok. Vektör SVG, 4K 2048px baskı kalitesi ve sınırsız toplu üretimi açar.",
+        modal_sub: "Gumroad'dan tek seferlik ödeme — aylık QR aboneliği yok. Sınırsız PNG indirme (Ücretsiz: 2), Vektör SVG, 4K 2048px baskı kalitesi ve sınırsız toplu üretimi açar.",
         modal_buy: "Gumroad'dan Ömür Boyu Pro Al →", modal_act: "Lisansı Etkinleştir", modal_deact: "Kaldır"
       }
     };
@@ -406,6 +410,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("svgProTag").style.display = isPro ? "none" : "inline";
       $("proBanner").style.display = isPro ? "none" : "flex";
       $("btnDeactivate").style.display = isPro ? "inline-flex" : "none";
+      const rem = Math.max(0, MAX_FREE_PNG - getPngCount());
+      if (isPro) {
+        $("btnPng").textContent = lang === "tr" ? "PNG İndir" : "Download PNG";
+      } else {
+        $("btnPng").textContent = lang === "tr" ? `PNG İndir (${rem}/${MAX_FREE_PNG} hak)` : `Download PNG (${rem}/${MAX_FREE_PNG} left)`;
+      }
     }
 
     function renderMain() {
@@ -452,12 +462,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         toast(lang === "tr" ? "4K 2048px çıktı Pro özelliğidir." : "4K 2048px export requires BrandQR Pro.");
         return;
       }
+      if (!isPro && getPngCount() >= MAX_FREE_PNG) {
+        $("proDialog").showModal();
+        toast(lang === "tr" ? "Ücretsiz 2 PNG indirme hakkınız doldu — Pro ile sınırsız indirin!" : "Free 2 PNG download limit reached — unlock Pro for unlimited!");
+        return;
+      }
       const out = document.createElement("canvas");
       drawQrToCanvas(out, $("qrText").value.trim(), $("qrLabel").value, reqSize, $("fgColor").value, $("bgColor").value, $("dotStyle").value);
       const a = document.createElement("a");
       a.download = `brandqr-${($("qrLabel").value || "code").replace(/\s+/g, "-").toLowerCase()}-${reqSize}px.png`;
       a.href = out.toDataURL("image/png");
       a.click();
+      if (!isPro) {
+        incPngCount();
+        updateProUi();
+      }
     });
 
     $("btnSvg").addEventListener("click", () => {
