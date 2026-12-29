@@ -12,8 +12,8 @@
   const FREE_EXPORT_LIMIT = 2;
   const FREE_BLUR_LIMIT = 5;
   const FREE_ARROW_LIMIT = 2;
-  const FREE_BLUR_STRENGTH = 2.6;
-  const PRO_BLUR_STRENGTH = 14;
+  const FREE_BLUR_STRENGTH = 4.8;
+  const PRO_BLUR_STRENGTH = 15;
   const PRO_PIXEL_STRENGTH = 14;
 
   const PRO_TOOLS = new Set(['eraser', 'pixel', 'step', 'spotlight', 'text']);
@@ -437,6 +437,7 @@
     for (const tag of document.querySelectorAll('.pro-tag')) {
       tag.classList.toggle('hidden', pro);
     }
+    el.lblToolBlur.textContent = pro ? t('toolBlurPro') : t('toolBlur');
     updateExportQuotaUi();
     updateToolQuotaUi();
     syncStrokeControlUi();
