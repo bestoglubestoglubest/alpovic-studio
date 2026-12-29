@@ -269,7 +269,7 @@
     if (rw < 3 || rh < 3) return;
     const outW = Math.max(1, Math.round(rw));
     const outH = Math.max(1, Math.round(rh));
-    const pxBlur = Math.max(1.5, Math.min(28, Number(strength) || 4.8));
+    const pxBlur = Math.max(1.5, Math.min(28, Number(strength) || 6.0));
     const pad = Math.ceil(pxBlur * 2);
 
     const srcCanvas = document.createElement('canvas');
