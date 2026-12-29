@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Mehmet Alp (Alpovic Studio) — Browser Extensions &amp; Web Tools</title>
+  <meta name="description" content="Custom Chrome, Edge &amp; Firefox Extensions (Manifest V3), web automation, and fast local-first web applications. 12 shipped products." />
+  <style>
+    :root {
+      --bg-light: #f8fafc;
+      --bg-dark: #090d16;
+      --surface-light: #ffffff;
+      --surface-dark: #111827;
+      --surface-2-light: #f1f5f9;
+      --surface-2-dark: #1e293b;
+      --text-light: #0f172a;
+      --text-dark: #f1f5f9;
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+      --border-light: #e2e8f0;
+      --border-dark: #1f2937;
+      --accent-light: #2563eb;
+      --accent-dark: #60a5fa;
+      --accent-strong-light: #1d4ed8;
+      --accent-strong-dark: #3b82f6;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-2: var(--surface-2-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --accent: var(--accent-light);
+      --accent-strong: var(--accent-strong-light);
+
+      color-scheme: light dark;
+      accent-color: var(--accent);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-2: var(--surface-2-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --accent: var(--accent-dark);
+        --accent-strong: var(--accent-strong-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-strong: light-dark(var(--accent-strong-light), var(--accent-strong-dark));
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scrollbar-gutter: stable; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-block-size: 100dvb;
+    }
+    a { color: inherit; text-decoration: none; }
+    svg { display: block; }
+
+    .container {
+      inline-size: min(1120px, 100% - 2rem);
+      margin-inline: auto;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      border-block-end: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+      padding-block: 0.9rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      inline-size: 34px;
+      block-size: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1rem;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--accent-strong);
+      color: #fff;
+    }
+
+    /* Hero */
+    .hero {
+      padding-block: clamp(2.8rem, 6vw, 4.75rem) clamp(2rem, 4vw, 3rem);
+    }
+    .availability {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: color-mix(in srgb, #10b981 14%, transparent);
+      color: light-dark(#047857, #34d399);
+      border: 1px solid color-mix(in srgb, #10b981 30%, transparent);
+      margin-block-end: 1.25rem;
+    }
+    .dot {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4.8vw, 3.35rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      max-inline-size: 18ch;
+    }
+    .hero-sub {
+      margin-block: 1.1rem 1.75rem;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.8vw, 1.18rem);
+      max-inline-size: 62ch;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.78rem 1.35rem;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 140ms ease, opacity 140ms ease, border-color 140ms ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      box-shadow: 0 8px 24px color-mix(in srgb, #2563eb 28%, transparent);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.9rem;
+      margin-block-start: 2.4rem;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+    }
+    .stat strong {
+      display: block;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+    }
+    .stat span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Sections */
+    section { padding-block: clamp(2.2rem, 5vw, 3.5rem); }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-block-end: 1.6rem;
+    }
+    h2 {
+      margin: 0;
+      font-size: clamp(1.45rem, 3vw, 2rem);
+      letter-spacing: -0.025em;
+    }
+    .section-note {
+      margin: 0.3rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Services */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.1rem;
+    }
+    .service-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .price-pill {
+      align-self: flex-start;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      color: var(--accent);
+    }
+    .service-card h3 { margin: 0; font-size: 1.15rem; }
+    .service-card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .service-list {
+      margin: 0.25rem 0 0;
+      padding-inline-start: 1.1rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    /* Filter Pills */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      flex-wrap: balance;
+      gap: 0.5rem;
+    }
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.84rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    /* Product Cards (Grid + Subgrid) */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.15rem;
+    }
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: clip;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      transition: transform 150ms ease, border-color 150ms ease;
+    }
+    .product-card:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    }
+    .product-card[hidden] { display: none; }
+    .card-banner {
+      padding: 1.15rem 1.25rem;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      min-block-size: 132px;
+      justify-content: space-between;
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .card-brand {
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(4px);
+    }
+    .card-tagline {
+      font-size: 1.28rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .card-body {
+      padding: 1.1rem 1.25rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .card-footer {
+      padding: 0.85rem 1.25rem 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border-block-start: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+    .stores { color: var(--muted); font-weight: 600; }
+    .store-link {
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .store-link:hover { text-decoration: underline; }
+
+    /* Contact Box */
+    .contact-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: clamp(1.5rem, 4vw, 2.5rem);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+    .contact-box h2 { margin-block-end: 0.4rem; }
+    .contact-box p { margin: 0; color: var(--muted); max-inline-size: 56ch; }
+    footer {
+      border-block-start: 1px solid var(--border);
+      padding-block: 1.5rem;
+      color: var(--muted);
+      font-size: 0.86rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#top" class="brand">
+        <span class="brand-mark">A</span>
+        <span>Alpovic Studio</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#services" data-i18n="nav_services">Services</a>
+        <a href="#projects" data-i18n="nav_projects">12 Products</a>
+        <a href="#contact" data-i18n="nav_contact">Contact</a>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="tr">TR</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div class="availability">
+        <span class="dot" aria-hidden="true"></span>
+        <span data-i18n="avail">Available for Custom Projects · Fast 2–5 Day Delivery</span>
+      </div>
+      <h1 data-i18n="hero_title">Custom Browser Extensions &amp; Fast Web Tools That Actually Ship.</h1>
+      <p class="hero-sub" data-i18n="hero_sub">
+        I'm Mehmet Alp — creator of 12 local-first browser extensions and web utilities across Chrome, Microsoft Edge, and Firefox. I help founders, teams, and e-commerce sellers automate workflows and ship clean software quickly.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://www.fiverr.com/alpovic" target="_blank" rel="noopener" data-i18n="cta_fiverr">Hire on Fiverr (@alpovic)</a>
+        <a class="btn btn-secondary" href="https://alpovic.gumroad.com" target="_blank" rel="noopener" data-i18n="cta_gumroad">Gumroad Store</a>
+        <a class="btn btn-secondary" href="mailto:ortelmehmetalp@gmail.com?subject=Project%20Inquiry%20-%20Alpovic%20Studio" data-i18n="cta_email">Email for a Quote</a>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <strong>12</strong>
+          <span data-i18n="stat_products">Shipped Products</span>
+        </div>
+        <div class="stat">
+          <strong>3 Stores</strong>
+          <span data-i18n="stat_stores">Chrome · Edge · Firefox</span>
+        </div>
+        <div class="stat">
+          <strong>Manifest V3</strong>
+          <span data-i18n="stat_mv3">Modern &amp; Store-Compliant</span>
+        </div>
+        <div class="stat">
+          <strong>2–5 Days</strong>
+          <span data-i18n="stat_speed">Typical MVP Turnaround</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="services">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="srv_heading">What I Build</h2>
+          <p class="section-note" data-i18n="srv_note">Clear scope, minimal permissions, clean source code, and post-delivery support.</p>
+        </div>
+      </div>
+      <div class="services-grid">
+        <article class="service-card">
+          <span class="price-pill" data-i18n="srv1_price">Starting at $60</span>
+          <h3 data-i18n="srv1_title">Custom Browser Extensions (MV3)</h3>
+          <p data-i18n="srv1_desc">Tailored Chrome, Edge, and Firefox extensions built for speed, reliability, and smooth store approval.</p>
+          <ul class="service-list">
+            <li data-i18n="srv1_b1">1-click data extraction &amp; CSV / Excel / Sheets export</li>
+            <li data-i18n="srv1_b2">Smart form autofill &amp; Side Panel dashboards</li>
+            <li data-i18n="srv1_b3">AI assistants (Gemini / OpenAI) &amp; Gumroad Pro licensing</li>
+          </ul>
+        </article>
+        <article class="service-card">
+          <span class="price-pill" data-i18n="srv2_price">Starting at $45</span>
+          <h3 data-i18n="srv2_title">MV2 → MV3 Migration &amp; Fixes</h3>
+          <p data-i18n="srv2_desc">Upgrade legacy extensions, fix broken site selectors, and resolve Chrome Web Store policy rejections.</p>
+          <ul class="service-list">
+            <li data-i18n="srv2_b1">Background scripts to Service Workers &amp; declarativeNetRequest</li>
+            <li data-i18n="srv2_b2">Fix broken DOM automations &amp; permission warnings</li>
+            <li data-i18n="srv2_b3">Port Chrome extensions to Edge &amp; Firefox</li>
+          </ul>
+        </article>
+        <article class="service-card">
+          <span class="price-pill" data-i18n="srv3_price">Starting at $90</span>
+          <h3 data-i18n="srv3_title">Web Tools, Landing Pages &amp; MVPs</h3>
+          <p data-i18n="srv3_desc">Fast, responsive client-side web apps, business calculators, PDF/media tools, and company websites.</p>
+          <ul class="service-list">
+            <li data-i18n="srv3_b1">Zero-server-cost local PDF, audio &amp; image tools</li>
+            <li data-i18n="srv3_b2">High-converting mobile-first landing pages</li>
+            <li data-i18n="srv3_b3">Ready to deploy on Netlify, Cloudflare, or GitHub Pages</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="proj_heading">12 Shipped Products</h2>
+          <p class="section-note" data-i18n="proj_note">Real tools built with 100% local-first privacy and zero recurring subscriptions.</p>
+        </div>
+        <div class="filters" role="group" aria-label="Filter products">
+          <button type="button" class="filter-btn active" data-filter="all" data-i18n="f_all">All (12)</button>
+          <button type="button" class="filter-btn" data-filter="ai" data-i18n="f_ai">AI &amp; Focus</button>
+          <button type="button" class="filter-btn" data-filter="career" data-i18n="f_career">Career &amp; Business</button>
+          <button type="button" class="filter-btn" data-filter="media" data-i18n="f_media">Media, PDF &amp; Design</button>
+        </div>
+      </div>
+
+      <div class="products-grid" id="productGrid">
+        <!-- Rendered by JS for clean EN/TR switching -->
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="contact-box">
+        <div>
+          <h2 data-i18n="contact_title">Have an extension or web tool idea?</h2>
+          <p data-i18n="contact_desc">Send a short description of the workflow or site you want to automate. I'll reply the same day with a clear plan, timeline, and fixed quote.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="mailto:ortelmehmetalp@gmail.com?subject=Custom%20Project%20Quote" data-i18n="contact_email_btn">ortelmehmetalp@gmail.com</a>
+          <a class="btn btn-secondary" href="https://www.fiverr.com/alpovic" target="_blank" rel="noopener">Fiverr @alpovic</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      © 2026 Mehmet Alp · Alpovic Studio — Built with clean HTML, CSS &amp; JS.
+    </div>
+  </footer>
+
+  <script>
+    const PRODUCTS = [
+      {
+        name: "PromptVault",
+        cat: "ai",
+        grad: "linear-gradient(135deg,#4f46e5,#7c3aed)",
+        badge_en: "Live on Chrome & Edge",
+        badge_tr: "Chrome & Edge'de Yayında",
+        tag_en: "Export AI chats in 1 click.",
+        tag_tr: "AI sohbetlerini tek tıkla dışa aktar.",
+        desc_en: "Side-panel prompt library with /shortcuts, {{variables}}, and 1-click export to Markdown, Styled PDF, Obsidian YAML & JSON across ChatGPT, Claude, Gemini, Grok & DeepSeek.",
+        desc_tr: "ChatGPT, Claude, Gemini, Grok ve DeepSeek için /kısayol prompt kütüphanesi ve tek tıkla PDF, Markdown, Obsidian YAML ve JSON dışa aktarma.",
+        stores: "Chrome · Edge · Firefox",
+        url: "https://chromewebstore.google.com/detail/promptvault-%E2%80%94-ai-chat-exp/bnhpbacmbafmaddofoojkennbmhdjgjg",
+        cta_en: "View on Chrome Store →",
+        cta_tr: "Chrome Mağazada Gör →"
+      },
+      {
+        name: "JobFill",
+        cat: "career",
+        grad: "linear-gradient(135deg,#2563eb,#1e40af)",
+        badge_en: "Live on Chrome & Edge",
+        badge_tr: "Chrome & Edge'de Yayında",
+        tag_en: "Fill job forms in 1 click.",
+        tag_tr: "İş başvurularını tek tıkla doldur.",
+        desc_en: "1-click job application autofill with field preview, automatic Resume PDF attachment, custom field mapping, {{company}} Q&A snippets, and built-in application tracker.",
+        desc_tr: "Önizlemeli tek tık iş başvurusu doldurma, otomatik CV PDF yükleme, özel alan öğretme, hazır soru-cevap şablonları ve başvuru takip paneli.",
+        stores: "Chrome · Edge · Firefox",
+        url: "https://chromewebstore.google.com/detail/jobfill-%E2%80%94-1-click-job-app/pbjhgfidbfclnmjhdpbmfinkhnemchgp",
+        cta_en: "View on Chrome Store →",
+        cta_tr: "Chrome Mağazada Gör →"
+      },
+      {
+        name: "FeedClean",
+        cat: "ai",
+        grad: "linear-gradient(135deg,#059669,#0f766e)",
+        badge_en: "5★ on Edge Store",
+        badge_tr: "Edge Mağazada 5★",
+        tag_en: "Clean feeds, zero AI-slop.",
+        tag_tr: "Temiz akış, sıfır AI spam.",
+        desc_en: "Filters LinkedIn AI-slop and engagement bait, hides YouTube Shorts and distractions, and adds an intentional focus entry gate.",
+        desc_tr: "LinkedIn'deki yapay zeka spam'lerini ve etkileşim tuzaklarını temizler, YouTube Shorts ve dikkat dağıtıcıları gizler.",
+        stores: "Edge · Firefox",
+        url: null
+      },
+      {
+        name: "ScriptFlow",
+        cat: "ai",
+        grad: "linear-gradient(135deg,#0284c7,#0369a1)",
+        badge_en: "5★ on Edge Store",
+        badge_tr: "Edge Mağazada 5★",
+        tag_en: "YouTube to clean notes.",
+        tag_tr: "YouTube'dan temiz notlar.",
+        desc_en: "Extracts timestamped YouTube transcripts and turns long lectures or tutorials into clean structured study notes in seconds.",
+        desc_tr: "YouTube videolarından zaman damgalı transkript ve düzenli çalışma notlarını saniyeler içinde çıkarır.",
+        stores: "Edge · Firefox",
+        url: null
+      },
+      {
+        name: "RedactVault",
+        cat: "media",
+        grad: "linear-gradient(135deg,#dc2626,#991b1b)",
+        badge_en: "100% Local PDF",
+        badge_tr: "%100 Yerel PDF",
+        tag_en: "Redact & sign PDFs locally.",
+        tag_tr: "PDF karart & imzala.",
+        desc_en: "True uncopyable local PDF redaction with automatic PII scanning and digital signing — files never leave the user's browser.",
+        desc_tr: "Kopyalanamaz gerçek PDF karartma, otomatik kişisel veri taraması ve yerel imzalama — dosyalar cihazdan çıkmaz.",
+        stores: "Edge · Firefox",
+        url: null
+      },
+      {
+        name: "InvoiceSnap",
+        cat: "career",
+        grad: "linear-gradient(135deg,#1d4ed8,#1e3a8a)",
+        badge_en: "Live Web App + Extension",
+        badge_tr: "Canlı Web + Eklenti",
+        tag_en: "Client invoices in 60 seconds.",
+        tag_tr: "60 saniyede müşteri faturası.",
+        desc_en: "Create clean branded PDF invoices and quotes and track client payment statuses locally without monthly accounting subscriptions.",
+        desc_tr: "Aylık abonelik olmadan 60 saniyede profesyonel PDF fatura/teklif oluşturma ve ödeme takibi.",
+        stores: "Web · Edge · Firefox",
+        url: "https://bestoglubestoglubest.github.io/invoicesnap-web/",
+        cta_en: "Launch Web App →",
+        cta_tr: "Web Uygulamasını Aç →"
+      },
+      {
+        name: "MarginLens",
+        cat: "career",
+        grad: "linear-gradient(135deg,#047857,#064e3b)",
+        badge_en: "E-Commerce Tool",
+        badge_tr: "E-Ticaret Aracı",
+        tag_en: "Know your real profit.",
+        tag_tr: "Gerçek kârını anında gör.",
+        desc_en: "True seller profit calculator, offsite ads fee shock simulator, and CSV loss auditor for online marketplace sellers.",
+        desc_tr: "E-ticaret satıcıları için gerçek net kâr hesaplayıcı, gizli reklam/komisyon analizi ve CSV zarar denetçisi.",
+        stores: "Edge · Firefox",
+        url: null
+      },
+      {
+        name: "FrameShot",
+        cat: "media",
+        grad: "linear-gradient(135deg,#7c3aed,#be185d)",
+        badge_en: "Web App + Extension",
+        badge_tr: "Web + Eklenti",
+        tag_en: "Pro mockups in seconds.",
+        tag_tr: "Saniyeler içinde mockup.",
+        desc_en: "Screenshot mockup, sensitive-data blur, and annotation studio available as both a web app and browser extension.",
+        desc_tr: "Ekran görüntülerine modern arka plan/çerçeve ekleme, hassas alan bulanıklaştırma ve işaretleme stüdyosu.",
+        stores: "Web · Edge · Firefox",
+        url: null
+      },
+      {
+        name: "PauseCut",
+        cat: "media",
+        grad: "linear-gradient(135deg,#0d9488,#0369a1)",
+        badge_en: "100% Local Audio",
+        badge_tr: "%100 Yerel Ses",
+        tag_en: "Cut silences in 1 click.",
+        tag_tr: "Sessizlikleri tek tıkla kes.",
+        desc_en: "1-click silence remover and studio voice polisher for podcasters and creators running directly in the browser.",
+        desc_tr: "Podcast ve video üreticileri için tamamen tarayıcıda çalışan tek tıkla sessizlik kesme ve ses parlatma aracı.",
+        stores: "Edge · Firefox",
+        url: null
+      },
+      {
+        name: "BrandQR",
+        cat: "media",
+        grad: "linear-gradient(135deg,#3730a3,#1e3a8a)",
+        badge_en: "Bulk CSV QR",
+        badge_tr: "Toplu CSV QR",
+        tag_en: "Forever QR with your logo.",
+        tag_tr: "Logolu kalıcı QR stüdyosu.",
+        desc_en: "Forever-static branded logo QR generator with bulk CSV batch export — no expiring dynamic QR traps.",
+        desc_tr: "Süresi dolmayan kalıcı logolu QR kod ve toplu CSV üretim stüdyosu.",
+        stores: "Edge · Firefox",
+        url: null
+      },
+      {
+        name: "ResumePulse",
+        cat: "career",
+        grad: "linear-gradient(135deg,#0f766e,#1d4ed8)",
+        badge_en: "Web Micro-SaaS",
+        badge_tr: "Web Uygulaması",
+        tag_en: "Beat ATS filters locally.",
+        tag_tr: "ATS uyumlu CV analizi.",
+        desc_en: "Client-side ATS resume checker and job description match scorer that highlights missing keywords instantly.",
+        desc_tr: "CV'ni iş ilanıyla anında karşılaştırıp ATS uyumluluk skoru ve eksik anahtar kelimeleri gösteren web aracı.",
+        stores: "Web App",
+        url: null
+      },
+      {
+        name: "KeyLoop",
+        cat: "media",
+        grad: "linear-gradient(135deg,#9333ea,#be185d)",
+        badge_en: "Web Audio Synth",
+        badge_tr: "Web Audio Synth",
+        tag_en: "Play synth & loop YouTube.",
+        tag_tr: "Synth çal & YouTube döngüle.",
+        desc_en: "Low-latency keyboard synth, 808 beat machine, and A–B YouTube loop practice extension built with Web Audio API.",
+        desc_tr: "Web Audio API ile geliştirilmiş klavye synth, 808 ritim makinesi ve YouTube A–B pratik döngüsü eklentisi.",
+        stores: "Edge · Firefox",
+        url: null
+      }
+    ];
+
+    const I18N = {
+      en: {
+        nav_services: "Services",
+        nav_projects: "12 Products",
+        nav_contact: "Contact",
+        avail: "Available for Custom Projects · Fast 2–5 Day Delivery",
+        hero_title: "Custom Browser Extensions & Fast Web Tools That Actually Ship.",
+        hero_sub: "I'm Mehmet Alp — creator of 12 local-first browser extensions and web utilities across Chrome, Microsoft Edge, and Firefox. I help founders, teams, and e-commerce sellers automate workflows and ship clean software quickly.",
+        cta_fiverr: "Hire on Fiverr (@alpovic)",
+        cta_email: "Email for a Quote",
+        stat_products: "Shipped Products",
+        stat_stores: "Chrome · Edge · Firefox",
+        stat_mv3: "Modern & Store-Compliant",
+        stat_speed: "Typical MVP Turnaround",
+        srv_heading: "What I Build",
+        srv_note: "Clear scope, minimal permissions, clean source code, and post-delivery support.",
+        srv1_price: "Starting at $60",
+        srv1_title: "Custom Browser Extensions (MV3)",
+        srv1_desc: "Tailored Chrome, Edge, and Firefox extensions built for speed, reliability, and smooth store approval.",
+        srv1_b1: "1-click data extraction & CSV / Excel / Sheets export",
+        srv1_b2: "Smart form autofill & Side Panel dashboards",
+        srv1_b3: "AI assistants (Gemini / OpenAI) & Gumroad Pro licensing",
+        srv2_price: "Starting at $45",
+        srv2_title: "MV2 → MV3 Migration & Fixes",
+        srv2_desc: "Upgrade legacy extensions, fix broken site selectors, and resolve Chrome Web Store policy rejections.",
+        srv2_b1: "Background scripts to Service Workers & declarativeNetRequest",
+        srv2_b2: "Fix broken DOM automations & permission warnings",
+        srv2_b3: "Port Chrome extensions to Edge & Firefox",
+        srv3_price: "Starting at $90",
+        srv3_title: "Web Tools, Landing Pages & MVPs",
+        srv3_desc: "Fast, responsive client-side web apps, business calculators, PDF/media tools, and company websites.",
+        srv3_b1: "Zero-server-cost local PDF, audio & image tools",
+        srv3_b2: "High-converting mobile-first landing pages",
+        srv3_b3: "Ready to deploy on Netlify, Cloudflare, or GitHub Pages",
+        proj_heading: "12 Shipped Products",
+        proj_note: "Real tools built with 100% local-first privacy and zero recurring subscriptions.",
+        f_all: "All (12)",
+        f_ai: "AI & Focus",
+        f_career: "Career & Business",
+        f_media: "Media, PDF & Design",
+        contact_title: "Have an extension or web tool idea?",
+        contact_desc: "Send a short description of the workflow or site you want to automate. I'll reply the same day with a clear plan, timeline, and fixed quote.",
+        contact_email_btn: "ortelmehmetalp@gmail.com"
+      },
+      tr: {
+        nav_services: "Hizmetler",
+        nav_projects: "12 Ürün",
+        nav_contact: "İletişim",
+        avail: "Yeni Projeler İçin Müsait · 2–5 Günde Hızlı Teslim",
+        hero_title: "Özel Tarayıcı Eklentileri, Otomasyon ve Hızlı Web Araçları.",
+        hero_sub: "Ben Mehmet Alp — Chrome, Microsoft Edge ve Firefox mağazalarında 12 yerel öncelikli eklenti ve web aracının geliştiricisiyim. İşletmelerin, e-ticaret satıcılarının ve girişimcilerin işlerini hızlandıran temiz yazılımlar üretiyorum.",
+        cta_fiverr: "Fiverr'dan Sipariş Ver (@alpovic)",
+        cta_email: "Teklif İçin E-Posta Gönder",
+        stat_products: "Geliştirilen Ürün",
+        stat_stores: "Chrome · Edge · Firefox",
+        stat_mv3: "Güncel & Mağaza Uyumlu",
+        stat_speed: "Ortalama MVP Teslimi",
+        srv_heading: "Neler Geliştiriyorum?",
+        srv_note: "Net kapsam, gereksiz izin istemeyen temiz kod ve teslim sonrası destek.",
+        srv1_price: "Başlangıç $60",
+        srv1_title: "Özel Tarayıcı Eklentileri (MV3)",
+        srv1_desc: "Chrome, Edge ve Firefox için hızlı, güvenilir ve mağaza onayından sorunsuz geçen özel eklentiler.",
+        srv1_b1: "Tek tıkla veri çekme ve Excel / CSV / Google Sheets aktarımı",
+        srv1_b2: "Akıllı form doldurma ve yan panel (Side Panel) araçları",
+        srv1_b3: "Yapay zeka (Gemini / OpenAI) ve lisans/ödeme entegrasyonu",
+        srv2_price: "Başlangıç $45",
+        srv2_title: "MV2 → MV3 Taşıma & Hata Düzeltme",
+        srv2_desc: "Eski eklentileri güncel Manifest V3'e taşıma, bozulan site seçicilerini onarma ve mağaza redlerini çözme.",
+        srv2_b1: "Service Worker ve declarativeNetRequest dönüşümü",
+        srv2_b2: "Site güncellemesi sonrası bozulan eklenti tamiri",
+        srv2_b3: "Mevcut Chrome eklentisini Edge ve Firefox'a uyarlama",
+        srv3_price: "Başlangıç $90",
+        srv3_title: "Web Araçları, Kurumsal Site & MVP",
+        srv3_desc: "Hızlı açılan, %100 mobil uyumlu kurumsal siteler, hesaplayıcılar, PDF/medya araçları ve SaaS MVP'leri.",
+        srv3_b1: "Sunucu maliyetsiz yerel PDF, ses ve görsel araçları",
+        srv3_b2: "Yüksek dönüşümlü modern kurumsal ve landing page tasarımları",
+        srv3_b3: "Netlify, Cloudflare veya kendi hostinginize kurulum dahil",
+        proj_heading: "Geliştirilen 12 Ürün",
+        proj_note: "Tamamı %100 yerel gizlilik odaklı gerçek yazılımlar.",
+        f_all: "Tümü (12)",
+        f_ai: "AI & Odak",
+        f_career: "Kariyer & İş",
+        f_media: "Medya, PDF & Tasarım",
+        contact_title: "Aklında bir web sitesi veya eklenti projesi mi var?",
+        contact_desc: "Ne yaptırmak istediğini kısaca yaz; aynı gün içinde net çözüm planı, teslim süresi ve fiyat teklifiyle dönüş yapayım.",
+        contact_email_btn: "ortelmehmetalp@gmail.com"
+      }
+    };
+
+    let currentLang = "en";
+    let currentFilter = "all";
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      grid.innerHTML = "";
+      PRODUCTS.forEach((p) => {
+        const card = document.createElement("article");
+        card.className = "product-card";
+        card.hidden = currentFilter !== "all" && p.cat !== currentFilter;
+        const badge = currentLang === "en" ? p.badge_en : p.badge_tr;
+        const tag = currentLang === "en" ? p.tag_en : p.tag_tr;
+        const desc = currentLang === "en" ? p.desc_en : p.desc_tr;
+        const linkHtml = p.url
+          ? `<a class="store-link" href="${p.url}" target="_blank" rel="noopener">${currentLang === "en" ? p.cta_en : p.cta_tr}</a>`
+          : `<a class="store-link" href="#contact">${currentLang === "en" ? "Request similar →" : "Benzerini yaptır →"}</a>`;
+        card.innerHTML = `
+          <div class="card-banner" style="background:${p.grad}">
+            <div class="card-top">
+              <span class="card-brand">${p.name}</span>
+              <span class="badge">${badge}</span>
+            </div>
+            <div class="card-tagline">${tag}</div>
+          </div>
+          <div class="card-body">${desc}</div>
+          <div class="card-footer">
+            <span class="stores">${p.stores}</span>
+            ${linkHtml}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function applyLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[lang][key]) el.textContent = I18N[lang][key];
+      });
+      document.querySelectorAll(".lang-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.lang === lang);
+      });
+      renderProducts();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    });
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderProducts();
+      });
+    });
+
+    renderProducts();
+  </script>
+</body>
+</html>
