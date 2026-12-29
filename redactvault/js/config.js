@@ -3,7 +3,7 @@
 
   const FREE_MAX_PAGES = 1;
   const FREE_MAX_EXPORTS = 2;
-  const FREE_MAX_REDACTIONS = 3;
+  const FREE_MAX_REDACTIONS = 2;
 
   global.REDACTVAULT_CONFIG = {
     appName: 'RedactVault',

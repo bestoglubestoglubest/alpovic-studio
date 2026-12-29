@@ -1004,7 +1004,7 @@
         return;
       }
 
-      // Redact Box drag start — enforce Free solid black redaction limit (max 3)
+      // Redact Box drag start — enforce Free solid black redaction limit (max 2)
       if (!state.license.isPro && getTotalRedactionsCount() >= cfg.FREE_MAX_REDACTIONS) {
         showToast(i18n.t(state.lang, 'toastRedactionLimit'));
         openDialog('proDialog');
