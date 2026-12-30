@@ -90,12 +90,12 @@ const TRANSLATIONS = {
 
     // Pro / License modal
     proTitle: 'Unlock ResumePulse Pro',
-    proSubtitle: 'One-time payment via Gumroad. No monthly subscription.',
+    proSubtitle: 'One-time $8.99 payment via Gumroad. No monthly subscription.',
     proPerk1: 'See 100% of missing keywords ranked by priority & JD frequency',
     proPerk2: 'Full line-by-line weak bullet audit & rewrite hints',
     proPerk3: 'All 4 AI Tailor Prompts (Resume Rewrite, STAR Bullets, Cover Letter, Interview Prep)',
     proPerk4: 'Export printable PDF Audit Reports, Markdown checklists & unlimited scan history',
-    buyProBtn: 'Get Lifetime Pro on Gumroad',
+    buyProBtn: 'Get Lifetime Pro ($8.99) on Gumroad',
     haveKeyLabel: 'Already have a Gumroad license key?',
     licensePlaceholder: 'Paste your license key…',
     activateBtn: 'Activate',
@@ -200,12 +200,12 @@ const TRANSLATIONS = {
 
     // Pro / License modal
     proTitle: 'ResumePulse Pro’yu Açın',
-    proSubtitle: 'Gumroad üzerinden tek seferlik ödeme. Aylık abonelik yok.',
+    proSubtitle: 'Gumroad üzerinden tek seferlik $8.99 ödeme. Aylık abonelik yok.',
     proPerk1: 'Öncelik ve ilan sıklığına göre sıralı tüm eksik anahtar kelimeler',
     proPerk2: 'Satır satır zayıf madde tespiti ve yeniden yazım ipuçları',
     proPerk3: '4 uzman AI Promptu (CV Uyarlama, STAR Maddeler, Ön Yazı, Mülakat Hazırlığı)',
     proPerk4: 'Yazdırılabilir PDF Denetim Raporu, Markdown çıktısı ve sınırsız tarama geçmişi',
-    buyProBtn: 'Gumroad’dan Tek Seferlik Pro Al',
+    buyProBtn: 'Gumroad’dan Tek Seferlik Pro Al ($8.99)',
     haveKeyLabel: 'Zaten Gumroad lisans anahtarınız var mı?',
     licensePlaceholder: 'Lisans anahtarınızı yapıştırın…',
     activateBtn: 'Etkinleştir',
