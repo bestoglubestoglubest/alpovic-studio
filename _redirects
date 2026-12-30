@@ -1,0 +1,2 @@
+# Same-origin proxy to Gumroad License API (eliminates browser CORS errors on Netlify)
+/api/gumroad-verify  https://api.gumroad.com/v2/licenses/verify  200!
