@@ -529,6 +529,76 @@
       .ext-preview { transition: none; }
     }
 
+    /* All-Access 12-Tool Bundle Showcase Strip */
+    .bundle-card {
+      margin-block-start: 2.6rem;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.11), rgba(16, 185, 129, 0.08)), var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 22px;
+      padding: clamp(1.5rem, 3.5vw, 2.25rem);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem 2rem;
+      box-shadow: var(--shadow-card);
+    }
+    .bundle-copy {
+      max-inline-size: 56ch;
+    }
+    .bundle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      background: var(--emerald-bg);
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
+      margin-block-end: 0.65rem;
+    }
+    .bundle-card h3 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+    .bundle-card p {
+      margin: 0.45rem 0 0;
+      font-size: 0.93rem;
+      color: var(--ink-soft);
+    }
+    .bundle-cta-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.65rem;
+    }
+    @media (max-width: 720px) {
+      .bundle-cta-col { align-items: flex-start; }
+    }
+    .bundle-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+    }
+    .bundle-price-now {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+    .bundle-price-old {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink-faint);
+      text-decoration: line-through;
+    }
+
     /* Services — Clean Editorial Columns */
     .services-band {
       background: var(--bg-warm);
@@ -707,6 +777,21 @@
       </div>
 
       <div class="catalog" id="extCatalog"></div>
+
+      <div class="bundle-card">
+        <div class="bundle-copy">
+          <span class="bundle-pill" data-i18n="bundle_pill">All-Access Pass · Save 70%</span>
+          <h3 data-i18n="bundle_title">Get all 12 Pro tools in one lifetime bundle</h3>
+          <p data-i18n="bundle_desc">Unlock every web app and browser extension (RedactVault, InvoiceSnap, MarginLens, FrameShot, PauseCut, BrandQR, PromptVault, JobFill, ResumePulse, FeedClean, ScriptFlow &amp; KeyLoop) with one payment — zero monthly subscriptions.</p>
+        </div>
+        <div class="bundle-cta-col">
+          <div class="bundle-price-row">
+            <span class="bundle-price-now">$39.99</span>
+            <span class="bundle-price-old">$134.88</span>
+          </div>
+          <a class="btn btn-ink" href="https://alpovic.gumroad.com/l/all-access" target="_blank" rel="noopener" data-i18n="bundle_cta">Get All 12 Tools →</a>
+        </div>
+      </div>
     </section>
 
     <!-- Services -->
@@ -1208,7 +1293,11 @@
         k_cnt: "Start a Project", h_cnt: "Need a custom extension or fast web tool?",
         p_cnt: "Share a brief note on what you want to automate or ship. I reply the same day with an honest feasibility check, clear timeline, and fixed quote.",
         cnt_fiverr: "Order on Fiverr (@alpovic)",
-        live_tag: "Live", open_app: "Open App →"
+        live_tag: "Live", open_app: "Open App →",
+        bundle_pill: "All-Access Pass · Save 70%",
+        bundle_title: "Get all 12 Pro tools in one lifetime bundle",
+        bundle_desc: "Unlock every web app and browser extension (RedactVault, InvoiceSnap, MarginLens, FrameShot, PauseCut, BrandQR, PromptVault, JobFill, ResumePulse, FeedClean, ScriptFlow & KeyLoop) with one payment — zero monthly subscriptions.",
+        bundle_cta: "Get All 12 Tools →"
       },
       tr: {
         nav_apps: "Web Araçları", nav_ext: "Eklentiler", nav_srv: "Hizmetler", nav_contact: "İletişim",
@@ -1232,7 +1321,11 @@
         k_cnt: "Proje Başlat", h_cnt: "Özel bir eklenti veya web aracına mı ihtiyacınız var?",
         p_cnt: "Neyi otomatikleştirmek veya yayınlamak istediğinizi kısaca yazın. Aynı gün içinde net yol haritası, teslim süresi ve sabit teklif ile dönüş yapayım.",
         cnt_fiverr: "Fiverr'dan İletişime Geç (@alpovic)",
-        live_tag: "Canlı", open_app: "Uygulamayı Aç →"
+        live_tag: "Canlı", open_app: "Uygulamayı Aç →",
+        bundle_pill: "Hepsi Bir Arada Paket · %70 İndirim",
+        bundle_title: "12 Pro aracın tamamına tek ömür boyu paketle sahip ol",
+        bundle_desc: "Tüm web uygulamaları ve tarayıcı eklentileri (RedactVault, InvoiceSnap, MarginLens, FrameShot, PauseCut, BrandQR, PromptVault, JobFill, ResumePulse, FeedClean, ScriptFlow ve KeyLoop) tek seferlik ödemeyle — aylık abonelik yok.",
+        bundle_cta: "12 Aracı Birden Al →"
       }
     };
 
