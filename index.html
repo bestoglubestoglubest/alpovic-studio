@@ -599,6 +599,58 @@
       text-decoration: line-through;
     }
 
+    .mini-bundles-grid {
+      margin-block-start: 1.15rem;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+    @media (max-width: 760px) {
+      .mini-bundles-grid { grid-template-columns: 1fr; }
+    }
+    .mini-bundle-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 1.45rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.15rem;
+      box-shadow: var(--shadow-card);
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+    .mini-bundle-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+    }
+    .mini-bundle-card h3 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .mini-bundle-card p {
+      margin: 0.4rem 0 0;
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+    }
+    .mini-bundle-foot {
+      padding-block-start: 0.9rem;
+      border-block-start: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .mini-bundle-price {
+      font-size: 1.42rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
     /* Services — Clean Editorial Columns */
     .services-band {
       background: var(--bg-warm);
@@ -790,6 +842,38 @@
             <span class="bundle-price-old">$134.88</span>
           </div>
           <a class="btn btn-ink" href="https://alpovic.gumroad.com/l/all-access" target="_blank" rel="noopener" data-i18n="bundle_cta">Get All 12 Tools →</a>
+        </div>
+      </div>
+
+      <div class="mini-bundles-grid">
+        <div class="mini-bundle-card">
+          <div>
+            <span class="bundle-pill" data-i18n="mb1_pill">3-in-1 · Save 36%</span>
+            <h3 data-i18n="mb1_title">Freelancer &amp; Creator Pack</h3>
+            <p data-i18n="mb1_desc">RedactVault + InvoiceSnap + FrameShot — redact client PDFs, send branded invoices &amp; polish screenshots offline.</p>
+          </div>
+          <div class="mini-bundle-foot">
+            <div class="bundle-price-row">
+              <span class="mini-bundle-price">$26.99</span>
+              <span class="bundle-price-old">$41.97</span>
+            </div>
+            <a class="btn btn-outline" href="https://alpovic.gumroad.com/l/freelancer-pack" target="_blank" rel="noopener" data-i18n="mb1_cta">Get 3-Tool Pack →</a>
+          </div>
+        </div>
+
+        <div class="mini-bundle-card">
+          <div>
+            <span class="bundle-pill" data-i18n="mb2_pill">3-in-1 · Save 35%</span>
+            <h3 data-i18n="mb2_title">Job Seeker Power Pack</h3>
+            <p data-i18n="mb2_desc">PromptVault + JobFill + ResumePulse — beat ATS filters, autofill job forms in 1 click &amp; save AI prompts locally.</p>
+          </div>
+          <div class="mini-bundle-foot">
+            <div class="bundle-price-row">
+              <span class="mini-bundle-price">$19.99</span>
+              <span class="bundle-price-old">$30.97</span>
+            </div>
+            <a class="btn btn-outline" href="https://alpovic.gumroad.com/l/job-seeker-pack" target="_blank" rel="noopener" data-i18n="mb2_cta">Get 3-Tool Pack →</a>
+          </div>
         </div>
       </div>
     </section>
@@ -1297,7 +1381,15 @@
         bundle_pill: "All-Access Pass · Save 70%",
         bundle_title: "Get all 12 Pro tools in one lifetime bundle",
         bundle_desc: "Unlock every web app and browser extension (RedactVault, InvoiceSnap, MarginLens, FrameShot, PauseCut, BrandQR, PromptVault, JobFill, ResumePulse, FeedClean, ScriptFlow & KeyLoop) with one payment — zero monthly subscriptions.",
-        bundle_cta: "Get All 12 Tools →"
+        bundle_cta: "Get All 12 Tools →",
+        mb1_pill: "3-in-1 · Save 36%",
+        mb1_title: "Freelancer & Creator Pack",
+        mb1_desc: "RedactVault + InvoiceSnap + FrameShot — redact client PDFs, send branded invoices & polish screenshots offline.",
+        mb1_cta: "Get 3-Tool Pack →",
+        mb2_pill: "3-in-1 · Save 35%",
+        mb2_title: "Job Seeker Power Pack",
+        mb2_desc: "PromptVault + JobFill + ResumePulse — beat ATS filters, autofill job forms in 1 click & save AI prompts locally.",
+        mb2_cta: "Get 3-Tool Pack →"
       },
       tr: {
         nav_apps: "Web Araçları", nav_ext: "Eklentiler", nav_srv: "Hizmetler", nav_contact: "İletişim",
@@ -1325,7 +1417,15 @@
         bundle_pill: "Hepsi Bir Arada Paket · %70 İndirim",
         bundle_title: "12 Pro aracın tamamına tek ömür boyu paketle sahip ol",
         bundle_desc: "Tüm web uygulamaları ve tarayıcı eklentileri (RedactVault, InvoiceSnap, MarginLens, FrameShot, PauseCut, BrandQR, PromptVault, JobFill, ResumePulse, FeedClean, ScriptFlow ve KeyLoop) tek seferlik ödemeyle — aylık abonelik yok.",
-        bundle_cta: "12 Aracı Birden Al →"
+        bundle_cta: "12 Aracı Birden Al →",
+        mb1_pill: "3'lü Paket · %36 İndirim",
+        mb1_title: "Freelancer & Creator Pack",
+        mb1_desc: "RedactVault + InvoiceSnap + FrameShot — PDF sansürle, logolu fatura kes ve ekran görüntülerini %100 yerel düzenle.",
+        mb1_cta: "3'lü Paketi Al →",
+        mb2_pill: "3'lü Paket · %35 İndirim",
+        mb2_title: "Job Seeker Power Pack",
+        mb2_desc: "PromptVault + JobFill + ResumePulse — ATS filtresini geç, iş formlarını tek tıkla doldur ve AI promptlarını yerel sakla.",
+        mb2_cta: "3'lü Paketi Al →"
       }
     };
 
