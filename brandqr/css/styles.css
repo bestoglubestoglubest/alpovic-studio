@@ -1,5 +1,7 @@
 /* BrandQR — Symmetrical, Calm, High-Contrast Studio Stylesheet */
 
+[hidden] { display: none !important; }
+
 :root {
   color-scheme: dark light;
   --bg-page: #0b1120;

@@ -1,3 +1,5 @@
+[hidden] { display: none !important; }
+
 :root {
   color-scheme: light dark;
   --bg: light-dark(#f1f5f9, #090d18);
